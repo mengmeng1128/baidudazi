@@ -1,0 +1,22 @@
+# Render 一键部署配置（免费层即可）
+# 用法：把整个项目推到 GitHub → Render 新建 Blueprint / Web Service → 自动读取本文件
+services:
+  - type: web
+    name: ai-edu-jw
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    envVars:
+      - key: APP_ENV
+        value: prod
+      - key: DB_URL
+        value: sqlite:///./data/app.db
+      # JWT 密钥：由 Render 自动生成随机值，避免用默认的开发密钥
+      - key: APP_SECRET_KEY
+        generateValue: true
+      # 同域部署，前端不需要跨域；如以后前后端分离再改成具体域名
+      - key: CORS_ORIGINS
+        value: "*"
+      # 可选：填入 DeepSeek Key 后 AI 助教/树洞切真实模型；留空则走降级模板（仍可演示）
+      - key: DEEPSEEK_API_KEY
+        value: ""

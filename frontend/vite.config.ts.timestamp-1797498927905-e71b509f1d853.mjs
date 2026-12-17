@@ -1,0 +1,23 @@
+// vite.config.ts
+import { fileURLToPath, URL } from "node:url";
+import vue from "file:///C:/Users/sun06/.qianfan/workspace/sessions/1ca3a78acd7045008769bafc8f9bfcda/2026-12-16/new-chat/ai-edu-jw/frontend/node_modules/@vitejs/plugin-vue/dist/index.mjs";
+import { defineConfig } from "file:///C:/Users/sun06/.qianfan/workspace/sessions/1ca3a78acd7045008769bafc8f9bfcda/2026-12-16/new-chat/ai-edu-jw/frontend/node_modules/vite/dist/node/index.js";
+var __vite_injected_original_import_meta_url = "file:///C:/Users/sun06/.qianfan/workspace/sessions/1ca3a78acd7045008769bafc8f9bfcda/2026-12-16/new-chat/ai-edu-jw/frontend/vite.config.ts";
+var vite_config_default = defineConfig({
+  plugins: [vue()],
+  resolve: {
+    alias: { "@": fileURLToPath(new URL("./src", __vite_injected_original_import_meta_url)) }
+  },
+  server: {
+    port: 5173,
+    host: "127.0.0.1",
+    proxy: {
+      // 前端只调 /api/v1/**，开发期由 Vite 转发到 FastAPI，避免 CORS 与写死域名
+      "/api": { target: "http://127.0.0.1:8000", changeOrigin: true }
+    }
+  }
+});
+export {
+  vite_config_default as default
+};
+//# sourceMappingURL=data:application/json;base64,ewogICJ2ZXJzaW9uIjogMywKICAic291cmNlcyI6IFsidml0ZS5jb25maWcudHMiXSwKICAic291cmNlc0NvbnRlbnQiOiBbImNvbnN0IF9fdml0ZV9pbmplY3RlZF9vcmlnaW5hbF9kaXJuYW1lID0gXCJDOlxcXFxVc2Vyc1xcXFxzdW4wNlxcXFwucWlhbmZhblxcXFx3b3Jrc3BhY2VcXFxcc2Vzc2lvbnNcXFxcMWNhM2E3OGFjZDcwNDUwMDg3NjliYWZjOGY5YmZjZGFcXFxcMjAyNi0xMi0xNlxcXFxuZXctY2hhdFxcXFxhaS1lZHUtandcXFxcZnJvbnRlbmRcIjtjb25zdCBfX3ZpdGVfaW5qZWN0ZWRfb3JpZ2luYWxfZmlsZW5hbWUgPSBcIkM6XFxcXFVzZXJzXFxcXHN1bjA2XFxcXC5xaWFuZmFuXFxcXHdvcmtzcGFjZVxcXFxzZXNzaW9uc1xcXFwxY2EzYTc4YWNkNzA0NTAwODc2OWJhZmM4ZjliZmNkYVxcXFwyMDI2LTEyLTE2XFxcXG5ldy1jaGF0XFxcXGFpLWVkdS1qd1xcXFxmcm9udGVuZFxcXFx2aXRlLmNvbmZpZy50c1wiO2NvbnN0IF9fdml0ZV9pbmplY3RlZF9vcmlnaW5hbF9pbXBvcnRfbWV0YV91cmwgPSBcImZpbGU6Ly8vQzovVXNlcnMvc3VuMDYvLnFpYW5mYW4vd29ya3NwYWNlL3Nlc3Npb25zLzFjYTNhNzhhY2Q3MDQ1MDA4NzY5YmFmYzhmOWJmY2RhLzIwMjYtMTItMTYvbmV3LWNoYXQvYWktZWR1LWp3L2Zyb250ZW5kL3ZpdGUuY29uZmlnLnRzXCI7aW1wb3J0IHsgZmlsZVVSTFRvUGF0aCwgVVJMIH0gZnJvbSAnbm9kZTp1cmwnXG5pbXBvcnQgdnVlIGZyb20gJ0B2aXRlanMvcGx1Z2luLXZ1ZSdcbmltcG9ydCB7IGRlZmluZUNvbmZpZyB9IGZyb20gJ3ZpdGUnXG5cbmV4cG9ydCBkZWZhdWx0IGRlZmluZUNvbmZpZyh7XG4gIHBsdWdpbnM6IFt2dWUoKV0sXG4gIHJlc29sdmU6IHtcbiAgICBhbGlhczogeyAnQCc6IGZpbGVVUkxUb1BhdGgobmV3IFVSTCgnLi9zcmMnLCBpbXBvcnQubWV0YS51cmwpKSB9LFxuICB9LFxuICBzZXJ2ZXI6IHtcbiAgICBwb3J0OiA1MTczLFxuICAgIGhvc3Q6ICcxMjcuMC4wLjEnLFxuICAgIHByb3h5OiB7XG4gICAgICAvLyBcdTUyNERcdTdBRUZcdTUzRUFcdThDMDMgL2FwaS92MS8qKlx1RkYwQ1x1NUYwMFx1NTNEMVx1NjcxRlx1NzUzMSBWaXRlIFx1OEY2Q1x1NTNEMVx1NTIzMCBGYXN0QVBJXHVGRjBDXHU5MDdGXHU1MTREIENPUlMgXHU0RTBFXHU1MTk5XHU2QjdCXHU1N0RGXHU1NDBEXG4gICAgICAnL2FwaSc6IHsgdGFyZ2V0OiAnaHR0cDovLzEyNy4wLjAuMTo4MDAwJywgY2hhbmdlT3JpZ2luOiB0cnVlIH0sXG4gICAgfSxcbiAgfSxcbn0pIl0sCiAgIm1hcHBpbmdzIjogIjtBQUE4aEIsU0FBUyxlQUFlLFdBQVc7QUFDamtCLE9BQU8sU0FBUztBQUNoQixTQUFTLG9CQUFvQjtBQUZvVSxJQUFNLDJDQUEyQztBQUlsWixJQUFPLHNCQUFRLGFBQWE7QUFBQSxFQUMxQixTQUFTLENBQUMsSUFBSSxDQUFDO0FBQUEsRUFDZixTQUFTO0FBQUEsSUFDUCxPQUFPLEVBQUUsS0FBSyxjQUFjLElBQUksSUFBSSxTQUFTLHdDQUFlLENBQUMsRUFBRTtBQUFBLEVBQ2pFO0FBQUEsRUFDQSxRQUFRO0FBQUEsSUFDTixNQUFNO0FBQUEsSUFDTixNQUFNO0FBQUEsSUFDTixPQUFPO0FBQUE7QUFBQSxNQUVMLFFBQVEsRUFBRSxRQUFRLHlCQUF5QixjQUFjLEtBQUs7QUFBQSxJQUNoRTtBQUFBLEVBQ0Y7QUFDRixDQUFDOyIsCiAgIm5hbWVzIjogW10KfQo=

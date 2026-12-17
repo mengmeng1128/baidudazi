@@ -1,0 +1,15 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+SQLAlchemy==2.0.36
+PyMySQL==1.1.1
+cryptography==44.0.0
+# pydantic 2.10.x 依赖的 pydantic-core 2.27.2 在当前 pip 源已下架，改为兼容区间
+# 实测可用组合：pydantic 2.14.4 + pydantic-core 2.50.5（cp312 ABI，需 Python 3.12）
+pydantic>=2.10,<3
+pydantic-settings>=2.7,<3
+PyJWT==2.10.1
+bcrypt==4.2.1
+httpx==0.28.1
+# 文件上传（multipart 表单）必需；本地镜像可能缺包，用官方源安装
+python-multipart>=0.0.35
+pytest==8.3.4
