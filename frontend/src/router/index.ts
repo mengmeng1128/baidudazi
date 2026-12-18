@@ -9,7 +9,14 @@ import { HOME_BY_ROLE, useUserStore } from '@/stores/user'
  * - hash 模式：刷新/静态托管都不需要服务端 rewrite。
  */
 const routes: RouteRecordRaw[] = [
-  { path: '/', redirect: '/login' },
+  // 根路径直接进演示入口：把链接发给老师/评委，点开即进入（见 DemoEntryView）
+  { path: '/', redirect: '/demo' },
+  {
+    path: '/demo',
+    name: 'demo',
+    component: () => import('@/views/auth/DemoEntryView.vue'),
+    meta: { public: true, title: '演示入口' },
+  },
   {
     path: '/login',
     name: 'login',
