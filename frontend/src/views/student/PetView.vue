@@ -21,15 +21,30 @@ const speciesOptions = [
 ]
 
 // 萌宠立绘：3 个物种 × 6 个造型（基础 + 5 套衣服），webp 640×640 打包进前端
-const petImages = import.meta.glob('../assets/pet/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<
-  string,
-  string
->
+const PET_ART: Record<string, string> = {
+  'dog-base': '/pet/dog-base.webp',
+  'dog-hoodie': '/pet/dog-hoodie.webp',
+  'dog-cape': '/pet/dog-cape.webp',
+  'dog-hanfu': '/pet/dog-hanfu.webp',
+  'dog-coat': '/pet/dog-coat.webp',
+  'dog-party': '/pet/dog-party.webp',
+  'cat-base': '/pet/cat-base.webp',
+  'cat-hoodie': '/pet/cat-hoodie.webp',
+  'cat-cape': '/pet/cat-cape.webp',
+  'cat-hanfu': '/pet/cat-hanfu.webp',
+  'cat-coat': '/pet/cat-coat.webp',
+  'cat-party': '/pet/cat-party.webp',
+  'lamb-base': '/pet/lamb-base.webp',
+  'lamb-hoodie': '/pet/lamb-hoodie.webp',
+  'lamb-cape': '/pet/lamb-cape.webp',
+  'lamb-hanfu': '/pet/lamb-hanfu.webp',
+  'lamb-coat': '/pet/lamb-coat.webp',
+  'lamb-party': '/pet/lamb-party.webp',
+}
 const SPECIES_ART: Record<string, string> = { dog: 'dog', cat: 'cat', sheep: 'lamb' }
 
 function artUrl(sp: string, look: string): string {
-  const key = `../assets/pet/${SPECIES_ART[sp] ?? 'dog'}-${look}.webp`
-  return petImages[key] ?? petImages['../assets/pet/dog-base.webp'] ?? ''
+  return PET_ART[`${SPECIES_ART[sp] ?? 'dog'}-${look}`] ?? PET_ART['dog-base']
 }
 
 const pet = computed(() => status.value?.pet ?? null)
