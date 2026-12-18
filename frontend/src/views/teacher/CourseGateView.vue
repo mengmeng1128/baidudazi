@@ -33,7 +33,12 @@ onMounted(async () => {
       empty.value = true
       return
     }
-    await router.replace(`/teacher/courses/${data[0].id}/${feature}`)
+    // 优先挑「已审核通过且已有学生」的课：待审/空课会让画像、分组看起来像没数据
+    const pick =
+      data.find((c) => c.status === 'approved' && (c.enrolled ?? 0) > 0) ??
+      data.find((c) => c.status === 'approved') ??
+      data[0]
+    await router.replace({ path: `/teacher/courses/${pick.id}/${feature}`, query: { name: pick.name } })
   } catch {
     empty.value = true
   }

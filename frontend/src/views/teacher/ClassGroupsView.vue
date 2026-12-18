@@ -24,6 +24,11 @@ const saving = ref(false)
 const form = reactive({ name: '', note: '', ids: [] as number[] })
 
 async function load() {
+  if (!Number.isFinite(courseId) || courseId <= 0) {
+    // 直接访问 /teacher/groups 时没有课程号：回到中转页挑一门有学生的课
+    await router.replace('/teacher/groups')
+    return
+  }
   loading.value = true
   try {
     const [s, g] = await Promise.all([
