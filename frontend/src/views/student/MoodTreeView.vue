@@ -37,11 +37,8 @@ const STARS = [
 
 const form = reactive({ mood: 'calm', branch: 'leaf', slot: 0, content: '' })
 
-// 埋心事不需要学生选情绪/位置：按序号自动轮换，保证树上分布与颜色自然多样
-const BRANCH_IDS = BRANCHES.map((b) => b.id)
-const MOOD_IDS = MOODS.map((m) => m.id)
-
-const treeWhispers = computed(() => whispers.value.filter((w) => w.course_id === courseId.value))
+// 树洞不按课程分类：树上展示你自己的全部心事（埋下时仍归属第一门已选课）
+const treeWhispers = computed(() => whispers.value)
 const pendingCount = computed(() => treeWhispers.value.filter((w) => w.status === 'pending').length)
 const resolvedCount = computed(() => treeWhispers.value.filter((w) => w.is_resolved).length)
 
@@ -85,10 +82,9 @@ async function plant() {
     const res = await moodApi.create({
       course_id: courseId.value,
       content: text,
-      // 不再让学生选分类：按序号自动轮换挂载位置与球的颜色，后端字段保持不变
-      branch: BRANCH_IDS[form.slot % BRANCH_IDS.length],
+      branch: form.branch,
       slot: form.slot,
-      mood: MOOD_IDS[form.slot % MOOD_IDS.length],
+      mood: form.mood,
     })
     form.content = ''
     form.slot = (form.slot + 1) % 8
@@ -159,19 +155,11 @@ onMounted(async () => {
             把心事埋在树上，树洞会先回你一句；管理员审核后，老师才看得到，也可选择介入。心事想通了，就让它升到天上变成一颗星。
           </p>
         </div>
-        <el-select v-model="courseId" placeholder="选择课程" style="width: 200px" @change="loadWhispers">
-          <el-option
-            v-for="c in myCourses"
-            :key="c.course_id"
-            :label="`${c.name}（${c.teacher_name}）`"
-            :value="c.course_id"
-          />
-        </el-select>
-      </div>
+        </div>
       <el-empty v-if="myCourses.length === 0" description="还没有选课，先去选课中心选课" :image-size="72" />
     </el-card>
 
-    <template v-if="courseId">
+    <template v-if="myCourses.length">
       <el-card shadow="never" style="margin-bottom: 12px; padding-bottom: 4px">
         <MoodTree3D ref="treeRef" :whispers="treeWhispers" @open="openById" />
         <p class="jw-muted" style="margin: 10px 0 0; font-size: 12px">
@@ -182,9 +170,32 @@ onMounted(async () => {
 
       <el-card shadow="never" style="margin-bottom: 12px">
         <template #header>埋一个心事</template>
-        <p class="jw-muted" style="margin: 0 0 8px; font-size: 13px">
-          不用选分类，写下来就行：树洞会把它挂到树上合适的位置，先回你一句。
-        </p>
+        <div class="moods">
+          <button
+            v-for="m in MOODS"
+            :key="m.id"
+            type="button"
+            class="mood"
+            :class="{ 'is-active': form.mood === m.id }"
+            @click="form.mood = m.id"
+          >
+            <span>{{ m.emoji }}</span>
+            <span>{{ m.label }}</span>
+          </button>
+        </div>
+        <div class="branches">
+          <button
+            v-for="b in BRANCHES"
+            :key="b.id"
+            type="button"
+            class="branch"
+            :class="{ 'is-active': form.branch === b.id }"
+            @click="form.branch = b.id"
+          >
+            <strong>{{ b.label }}</strong>
+            <span class="jw-muted">{{ b.desc }}</span>
+          </button>
+        </div>
         <el-input
           v-model="form.content"
           type="textarea"
@@ -202,7 +213,7 @@ onMounted(async () => {
         <template #header>我的心事（{{ whispers.length }}）</template>
         <div v-for="w in whispers" :key="w.id" class="row" @click="open(w)">
           <div class="row__head">
-            <el-tag size="small" effect="plain">{{ w.course_name }}</el-tag>
+            <span>{{ moodMeta(w.mood).emoji }} {{ moodMeta(w.mood).label }}</span>
             <el-tag
               size="small"
               :type="w.status === 'approved' ? 'success' : w.status === 'rejected' ? 'danger' : 'warning'"
@@ -479,10 +490,6 @@ onMounted(async () => {
   .head {
     flex-direction: column;
     align-items: stretch;
-  }
-
-  .head :deep(.el-select) {
-    width: 100% !important;
   }
 
   .branches {
