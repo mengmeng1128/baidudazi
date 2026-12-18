@@ -14,6 +14,12 @@ const active = ref<Whisper | null>(null)
 const dialogVisible = ref(false)
 const resolving = ref(false)
 const starColor = ref('#FFD86B')
+const treeRef = ref<InstanceType<typeof MoodTree3D> | null>(null)
+
+// 调试/自动化入口：返回天上每颗星的屏幕坐标，供脚本点星与截图核对
+onMounted(() => {
+  ;(window as unknown as Record<string, unknown>).__moodStars = () => treeRef.value?.starScreenPoints?.() ?? []
+})
 
 /** 预设 10 色 + 取色器，任你给自己的那颗星选颜色 */
 const STARS = [
@@ -162,7 +168,7 @@ onMounted(async () => {
 
     <template v-if="courseId">
       <el-card shadow="never" style="margin-bottom: 12px; padding-bottom: 4px">
-        <MoodTree3D :whispers="treeWhispers" @open="openById" />
+        <MoodTree3D ref="treeRef" :whispers="treeWhispers" @open="openById" />
         <p class="jw-muted" style="margin: 10px 0 0; font-size: 12px">
           树上挂着 {{ treeWhispers.length - resolvedCount }} 条还没放下的心事（{{ pendingCount }} 条等审核），天上已经有
           {{ resolvedCount }} 颗星。拖动可以 360° 转着看，点光球或星星都能打开它。

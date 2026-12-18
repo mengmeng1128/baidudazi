@@ -66,6 +66,56 @@ function glowTexture(hex: string): THREE.Texture {
   return tex
 }
 
+/** 星形贴图：柔光底盘 + 四角尖光条 + 白色亮核，比圆光斑更像"天上的星" */
+function starTexture(hex: string): THREE.Texture {
+  const size = 128
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const ctx = canvas.getContext('2d')!
+  const c = size / 2
+  const glow = ctx.createRadialGradient(c, c, 0, c, c, c * 0.62)
+  glow.addColorStop(0, 'rgba(255,255,255,0.95)')
+  glow.addColorStop(0.42, hex)
+  glow.addColorStop(1, 'rgba(255,255,255,0)')
+  ctx.fillStyle = glow
+  ctx.beginPath()
+  ctx.arc(c, c, c, 0, Math.PI * 2)
+  ctx.fill()
+
+  ctx.globalCompositeOperation = 'lighter'
+  const spike = () => {
+    const len = c * 0.97
+    const g = ctx.createLinearGradient(c - len, c, c + len, c)
+    g.addColorStop(0, 'rgba(255,255,255,0)')
+    g.addColorStop(0.5, 'rgba(255,255,255,0.95)')
+    g.addColorStop(1, 'rgba(255,255,255,0)')
+    ctx.fillStyle = g
+    ctx.beginPath()
+    ctx.moveTo(c - len, c)
+    ctx.lineTo(c, c - 7)
+    ctx.lineTo(c + len, c)
+    ctx.lineTo(c, c + 7)
+    ctx.closePath()
+    ctx.fill()
+  }
+  spike()
+  ctx.save()
+  ctx.translate(c, c)
+  ctx.rotate(Math.PI / 2)
+  ctx.translate(-c, -c)
+  spike()
+  ctx.restore()
+
+  ctx.fillStyle = '#ffffff'
+  ctx.beginPath()
+  ctx.arc(c, c, 8, 0, Math.PI * 2)
+  ctx.fill()
+
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.colorSpace = THREE.SRGBColorSpace
+  return tex
+}
+
 function skyTexture(): THREE.Texture {
   const canvas = document.createElement('canvas')
   canvas.width = 8
@@ -208,9 +258,11 @@ function starPosition(starPos: string, id: number): THREE.Vector3 {
     az = (id * 37) % 100
     alt = 16 + ((id * 53) % 64)
   }
+  // 星穹：收在树冠正上方的一小片天区（半径 4.6~6.0、高度 11~13.6），
+  // 保证任意角度转动都在相机视野内；原先半径 16 / 高 9~16.5 会甩到视锥外看不见
   const angle = (az / 100) * Math.PI * 2
-  const y = 9 + (alt / 100) * 7.5
-  const radius = 16
+  const y = 9.2 + (alt / 100) * 1.8
+  const radius = 4.2 + ((alt % 4) * 0.5)
   return new THREE.Vector3(Math.cos(angle) * radius, y, Math.sin(angle) * radius)
 }
 
@@ -276,26 +328,25 @@ function rebuild(): void {
     } else {
       const color = w.star_color || '#ffd86b'
       const pos = starPosition(w.star_pos, w.id)
-      const core = new THREE.Mesh(
-        new THREE.SphereGeometry(0.16, 14, 12),
-        new THREE.MeshStandardMaterial({ color: new THREE.Color(color), emissive: new THREE.Color(color), emissiveIntensity: 1.6 }),
-      )
+      const core = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }))
       core.position.copy(pos)
       core.renderOrder = 2
       const halo = new THREE.Sprite(
         new THREE.SpriteMaterial({
-          map: glowTexture(color),
+          map: starTexture(color),
           transparent: true,
+          opacity: 0.95,
           depthWrite: false,
           depthTest: false,
-          blending: THREE.AdditiveBlending,
         }),
       )
-      halo.scale.setScalar(3.6)
+      halo.scale.setScalar(2.2)
       halo.renderOrder = 3
       halo.position.copy(pos)
       starsGroup.add(core)
       starsGroup.add(halo)
+      // 光晕也参与点击，星星本身太小、只认核心会点不中
+      pickables.push({ obj: halo, id: w.id })
       pickables.push({ obj: core, id: w.id })
       floaters.push({ obj: halo, baseY: pos.y, phase: w.id * 1.3, kind: 'star' })
     }
@@ -311,11 +362,38 @@ function loop(): void {
     if (c.position.x > 26) c.position.x = -26
   }
   for (const f of floaters) {
-    if (f.kind === 'ball') f.obj.position.y = f.baseY + Math.sin(t * 1.6 + f.phase) * 0.055
+    if (f.kind === 'ball') {
+      f.obj.position.y = f.baseY + Math.sin(t * 1.6 + f.phase) * 0.055
+    } else {
+      // 星星呼吸闪烁，让"天上已有星"一眼能看见
+      const wave = Math.sin(t * 1.9 + f.phase)
+      const sprite = f.obj as THREE.Sprite
+      if (sprite.material) sprite.material.opacity = 0.84 + wave * 0.16
+      sprite.scale.setScalar(2.2 * (1 + wave * 0.1))
+    }
   }
   controls?.update()
   if (renderer && scene && camera) renderer.render(scene, camera)
 }
+
+/** 调试/自动化用：返回当前每颗星在画布内的屏幕坐标 */
+function starScreenPoints(): Array<{ id: number; x: number; y: number }> {
+  const el = host.value
+  if (!el || !camera) return []
+  const rect = el.getBoundingClientRect()
+  const out: Array<{ id: number; x: number; y: number }> = []
+  for (const p of pickables) {
+    if (out.some((o) => o.id === p.id)) continue
+    const v = p.obj.getWorldPosition(new THREE.Vector3()).project(camera)
+    if (v.z > 1) continue
+    const x = ((v.x + 1) / 2) * rect.width
+    const y = ((1 - v.y) / 2) * rect.height
+    if (x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) out.push({ id: p.id, x, y })
+  }
+  return out
+}
+
+defineExpose({ starScreenPoints })
 
 function onPointerDown(e: PointerEvent): void {
   downPoint = { x: e.clientX, y: e.clientY, t: performance.now() }
@@ -335,8 +413,24 @@ function onPointerUp(e: PointerEvent): void {
   const hit = raycaster.intersectObjects(objs, false)[0]
   if (hit) {
     const found = pickables.find((p) => p.obj === hit.object)
-    if (found) emit('open', found.id)
+    if (found) {
+      emit('open', found.id)
+      return
+    }
   }
+  // 兜底：星星在屏幕上很小，点在物体投影附近 26px 内也算点中
+  const px = e.clientX - rect.left
+  const py = e.clientY - rect.top
+  let best: { id: number; d: number } | null = null
+  for (const p of pickables) {
+    const v = p.obj.getWorldPosition(new THREE.Vector3()).project(camera)
+    if (v.z > 1) continue
+    const sx = ((v.x + 1) / 2) * rect.width
+    const sy = ((1 - v.y) / 2) * rect.height
+    const d = Math.hypot(sx - px, sy - py)
+    if (d <= 26 && (!best || d < best.d)) best = { id: p.id, d }
+  }
+  if (best) emit('open', best.id)
 }
 
 function pauseAutoRotate(): void {
