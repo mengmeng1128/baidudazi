@@ -20,22 +20,26 @@ const speciesOptions = [
   { id: 'sheep', name: '绵羊', desc: '柔软，治愈系伙伴' },
 ]
 
-const outfitColors: Record<string, string> = {
-  none: '#d8cdbf',
-  scarf: '#e4572e',
-  cap: '#2c3e70',
-  cape: '#7b5cd6',
-  gown: '#1f3b73',
-  space: '#3aa0d8',
-  wings: '#8ecae6',
-  crown: '#e8b23a',
-  sweater: '#d64c5a',
-  halo: '#f2c94c',
+// 萌宠立绘：3 个物种 × 6 个造型（基础 + 5 套衣服），webp 640×640 打包进前端
+const petImages = import.meta.glob('../assets/pet/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<
+  string,
+  string
+>
+const SPECIES_ART: Record<string, string> = { dog: 'dog', cat: 'cat', sheep: 'lamb' }
+
+function artUrl(sp: string, look: string): string {
+  const key = `../assets/pet/${SPECIES_ART[sp] ?? 'dog'}-${look}.webp`
+  return petImages[key] ?? petImages['../assets/pet/dog-base.webp'] ?? ''
 }
 
 const pet = computed(() => status.value?.pet ?? null)
 const species = computed(() => pet.value?.species ?? 'dog')
 const outfit = computed(() => pet.value?.outfit ?? 'none')
+const petImage = computed(() => artUrl(species.value, outfit.value === 'none' ? 'base' : outfit.value))
+
+function thumbOf(look: string): string {
+  return artUrl(species.value, look === 'none' ? 'base' : look)
+}
 const isEgg = computed(() => (pet.value?.stage ?? 'egg') === 'egg')
 const outfits = computed<OutfitItem[]>(() => pet.value?.outfits ?? [])
 const accMap = computed<Record<string, string>>(() => pet.value?.accessories ?? {})
@@ -53,10 +57,6 @@ const progress = computed(() => {
   return Math.min(100, Math.round((pet.value.exp / pet.value.next_threshold) * 100))
 })
 const todayMinutes = computed(() => Math.floor((status.value?.today.effective_seconds ?? 0) / 60))
-
-function colorOf(id: string): string {
-  return outfitColors[id] ?? '#c9c0b4'
-}
 
 function applyPet(next: Partial<PetState>) {
   if (!status.value) return
@@ -140,7 +140,7 @@ onMounted(load)
 
     <el-card shadow="never" style="margin-bottom: 12px">
       <div class="hero">
-        <svg class="hero__svg" :class="`hero__svg--${pet?.stage ?? 'egg'}`" viewBox="0 0 160 160" aria-hidden="true">
+        <svg v-if="isEgg" class="hero__svg" :class="`hero__svg--${pet?.stage ?? 'egg'}`" viewBox="0 0 160 160" aria-hidden="true">
           <defs>
             <linearGradient id="wingGrad" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#a8e6ff" />
@@ -348,6 +348,12 @@ onMounted(load)
             </g>
           </template>
         </svg>
+        <img
+          v-else
+          class="hero__pet"
+          :src="petImage"
+          :alt="`${pet?.species_name ?? '小狗'}${outfit === 'none' ? '' : '·' + (pet?.outfit_name ?? '')}`"
+        />
 
         <div class="hero__text">
           <h3 style="margin: 0">{{ pet?.nickname ?? '小专注' }}</h3>
@@ -436,7 +442,7 @@ onMounted(load)
           :disabled="busy"
           @click="wear(o)"
         >
-          <span class="closet__dot" :style="{ background: colorOf(o.id) }" />
+          <img class="closet__dot" :src="thumbOf(o.id)" alt="" />
           <strong>{{ o.name }}</strong>
           <span class="closet__meta">
             {{ o.wearing ? '已穿戴' : o.unlocked ? '点击穿戴' : `需 ${o.exp_required} 点` }}
@@ -680,5 +686,19 @@ onMounted(load)
   .species {
     grid-template-columns: 1fr;
   }
+}
+/* 立绘版萌宠：图文比例统一，衣橱缩略图按格子裁切 */
+.hero__pet {
+  width: 190px;
+  height: 190px;
+  flex: 0 0 190px;
+  object-fit: contain;
+  drop-shadow: 0 10px 18px rgba(120, 90, 60, 0.14);
+  filter: drop-shadow(0 10px 18px rgba(120, 90, 60, 0.14));
+}
+
+.closet__dot {
+  object-fit: cover;
+  background: #f4eee7;
 }
 </style>
