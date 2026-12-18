@@ -119,10 +119,6 @@ def _to_out(obj: MoodWhisper, course_name: str, *, teacher_name: str = "", mine:
         "reviewed_at": _fmt(obj.reviewed_at),
         "mine": mine,
         "ai_degraded": False,
-        "is_resolved": bool(obj.is_resolved),
-        "star_color": obj.star_color or "",
-        "star_pos": obj.star_pos or "",
-        "resolved_at": _fmt(obj.resolved_at),
     }
 
 
@@ -230,33 +226,3 @@ def admin_review(db: Session, user: User, whisper_id: int, payload) -> dict:
     db.refresh(obj)
     course = _course(db, obj.course_id)
     return _to_out(obj, course.name)
-
-
-def _default_star_pos(whisper_id: int) -> str:
-    """为星星稳定分配天空位置（同一 id 每次一致，横向铺开避让）。"""
-    az = (whisper_id * 37) % 100
-    alt = 16 + (whisper_id * 53) % 64
-    return f"{az}:{alt}"
-
-
-def resolve_whisper(db: Session, user: User, whisper_id: int, payload) -> dict:
-    """把心事放下：树上那颗球升起，变成天上的一颗星；可重复调用改色/挪位置。"""
-    obj = db.get(MoodWhisper, whisper_id)
-    if obj is None:
-        raise AppError("NOT_FOUND", "这条心事不存在", 404)
-    sid = _student_id(db, user)
-    if obj.student_id != sid:
-        raise AppError("FORBIDDEN", "只能放自己的心事", 403)
-    color = (payload.color or "").strip() or "#FFD86B"
-    pos = (payload.star_pos or "").strip() or obj.star_pos or _default_star_pos(obj.id)
-    if ":" not in pos:
-        raise AppError("INVALID_STAR_POS", "星星位置格式应为 az:alt（0-100 百分比）", 400)
-    obj.is_resolved = True
-    obj.star_color = color
-    obj.star_pos = pos
-    if obj.resolved_at is None:
-        obj.resolved_at = datetime.now()
-    db.commit()
-    db.refresh(obj)
-    course = _course(db, obj.course_id)
-    return _to_out(obj, course.name, mine=True)

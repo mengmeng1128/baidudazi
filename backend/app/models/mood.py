@@ -6,7 +6,7 @@
 """
 from datetime import datetime
 
-from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, SmallInteger, String, Text, func, text
+from sqlalchemy import BigInteger, DateTime, ForeignKey, SmallInteger, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -31,11 +31,4 @@ class MoodWhisper(Base):
     teacher_id: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("user.id"))
     reviewed_by: Mapped[int | None] = mapped_column(BigInteger, ForeignKey("user.id"))
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime)
-    # —— 心事被"放下"后升空变成星星（批次3D 3D 树洞）——
-    is_resolved: Mapped[bool] = mapped_column(
-        Boolean, nullable=False, default=False, server_default=text("0"), comment="是否已放下（树上消失、天上成星）"
-    )
-    star_color: Mapped[str | None] = mapped_column(String(16), comment="星星颜色 #RRGGBB")
-    star_pos: Mapped[str | None] = mapped_column(String(32), comment="星星位置 az:alt（0-100 百分比），空则按 id 稳定分配")
-    resolved_at: Mapped[datetime | None] = mapped_column(DateTime)
     created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now())

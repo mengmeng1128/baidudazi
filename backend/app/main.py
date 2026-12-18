@@ -23,8 +23,8 @@ APP_VERSION = "0.1.0-d1"
 
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="AI 赋能高校教育系统",
-        description="课程设计演示系统：三角色教育主线 + AI 数字人助教 + 专注萌宠",
+        title="AI 赋能高校教务管理系统",
+        description="课程设计演示系统：三角色教务主线 + AI 数字人助教 + 专注萌宠",
         version=APP_VERSION,
         docs_url="/docs",
         redoc_url=None,

@@ -6,13 +6,7 @@ from app.api.deps import get_current_payload, get_current_user
 from app.core.security import create_access_token
 from app.db.session import get_db
 from app.models.entities import User
-from app.schemas.auth import (
-    ChangePasswordRequest,
-    LoginRequest,
-    LoginResponse,
-    RegisterRequest,
-    UserOut,
-)
+from app.schemas.auth import ChangePasswordRequest, LoginRequest, LoginResponse, UserOut
 from app.services import auth_service
 
 router = APIRouter(prefix="/auth", tags=["认证"])
@@ -22,22 +16,6 @@ router = APIRouter(prefix="/auth", tags=["认证"])
 def login(payload: LoginRequest, db: Session = Depends(get_db)) -> LoginResponse:
     """校验账号密码，返回 JWT 与用户信息（含 profile_id，供前端区分学生/教师档案）。"""
     user = auth_service.authenticate(db, payload.username, payload.password)
-    token = create_access_token(user_id=user.id, role=user.role)
-    return LoginResponse(access_token=token, user=auth_service.build_user_out(db, user))
-
-
-@router.post(
-    "/register",
-    response_model=LoginResponse,
-    status_code=status.HTTP_201_CREATED,
-    summary="学生 / 教师自助注册（注册即登录）",
-)
-def register(payload: RegisterRequest, db: Session = Depends(get_db)) -> LoginResponse:
-    """创建账号与对应档案（学生 student / 教师 teacher），密码只存 bcrypt 哈希。
-
-    注册成功直接签发 JWT，前端不必再跳一次登录页。
-    """
-    user = auth_service.register(db, payload)
     token = create_access_token(user_id=user.id, role=user.role)
     return LoginResponse(access_token=token, user=auth_service.build_user_out(db, user))
 

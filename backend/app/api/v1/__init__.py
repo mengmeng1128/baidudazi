@@ -18,7 +18,6 @@ from app.api.v1 import (
     mood,
     prestudies,
     profiles,
-    resources,
     uploads,
     videos,
 )
@@ -42,4 +41,3 @@ api_router.include_router(videos.router)
 api_router.include_router(mood.router)
 api_router.include_router(profiles.router)
 api_router.include_router(class_groups.router)
-api_router.include_router(resources.router)

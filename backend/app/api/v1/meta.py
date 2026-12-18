@@ -27,17 +27,6 @@ def dicts(
     }
 
 
-@router.get("/public-dicts", summary="院系/专业字典（注册页用，无需登录）")
-def public_dicts(db: Session = Depends(get_db)) -> dict:
-    """注册页要在登录前选专业/院系，故单独开放；只给 id/code/name，不含任何个人信息。"""
-    depts = db.scalars(select(Dept).order_by(Dept.id)).all()
-    majors = db.scalars(select(Major).order_by(Major.id)).all()
-    return {
-        "depts": [{"id": d.id, "code": d.code, "name": d.name} for d in depts],
-        "majors": [{"id": m.id, "dept_id": m.dept_id, "code": m.code, "name": m.name} for m in majors],
-    }
-
-
 @router.get("/health", summary="健康检查（部署自检，无需登录）")
 def health(db: Session = Depends(get_db)) -> dict:
     """db 表示数据库连通性；ai 只反映是否配置了 Key，不实际调用模型。"""

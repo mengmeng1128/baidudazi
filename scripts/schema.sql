@@ -342,8 +342,7 @@ CREATE TABLE pet (
               COMMENT '蛋→幼崽→少年→成年，由 exp 派生并持久化',
   species     VARCHAR(16)  NOT NULL DEFAULT 'dog'
               COMMENT '萌宠种类：dog/cat/sheep，学生可自由更换',
-outfit      VARCHAR(16)  NULL COMMENT '穿戴的衣服 code，未穿为 NULL',
-  accessories VARCHAR(128) NULL COMMENT '配饰，逗号分隔 slot:item，如 hat:beanie,eye:round',
+  outfit      VARCHAR(16)  NULL COMMENT '穿戴的衣服 code，未穿为 NULL',
   last_grow_at DATETIME    NULL COMMENT '最近一次成长时间',
   created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -550,12 +549,8 @@ CREATE TABLE mood_whisper (
   ai_reply      TEXT         NULL COMMENT 'AI 首轮回应',
   teacher_reply TEXT         NULL COMMENT '教师介入回复',
   teacher_id    BIGINT UNSIGNED NULL,
-reviewed_by   BIGINT UNSIGNED NULL,
+  reviewed_by   BIGINT UNSIGNED NULL,
   reviewed_at   DATETIME     NULL,
-  is_resolved   TINYINT(1)   NOT NULL DEFAULT 0 COMMENT '已放下：树上消失、天上成星',
-  star_color    VARCHAR(16)  NULL COMMENT '星星颜色 #RRGGBB',
-  star_pos      VARCHAR(32)  NULL COMMENT '星星位置 az:alt（0-100 百分比）',
-  resolved_at   DATETIME     NULL COMMENT '放下时间',
   created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_whisper_course (course_id, status),
@@ -614,22 +609,3 @@ CREATE TABLE identity_request (
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='身份认定申请';
-
--- ============================================================
--- 增量：课程资料（教师登记网盘外链，学生按已选课查看）
--- ============================================================
-CREATE TABLE course_resource (
-  id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  course_id   BIGINT UNSIGNED NOT NULL,
-  created_by  BIGINT UNSIGNED NOT NULL,
-  title       VARCHAR(128) NOT NULL,
-  kind        VARCHAR(16)  NOT NULL DEFAULT 'link' COMMENT 'ppt/pdf/doc/video/link/other',
-  url         VARCHAR(512) NOT NULL COMMENT '网盘或外链地址，http(s)',
-  description VARCHAR(255) NULL,
-  created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  PRIMARY KEY (id),
-  KEY idx_resource_course (course_id),
-  CONSTRAINT fk_resource_course FOREIGN KEY (course_id) REFERENCES course (id) ON DELETE CASCADE,
-  CONSTRAINT fk_resource_user FOREIGN KEY (created_by) REFERENCES user (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='课程资料（外链，不搬文件）';

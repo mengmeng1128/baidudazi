@@ -81,7 +81,7 @@ onMounted(load)
       type="success"
       :closable="false"
       show-icon
-      title="教育主线已接通：登录 → 选课 → 作业 → 成绩 → 预警"
+      title="教务主线已接通：登录 → 选课 → 作业 → 成绩 → 预警"
       description="点右下角「助教」可随时提问，下面的卡片可进入专注与萌宠。"
       style="margin-bottom: 12px"
     />

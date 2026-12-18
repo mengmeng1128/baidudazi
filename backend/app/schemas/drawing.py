@@ -15,18 +15,6 @@ class DrawingReview(BaseModel):
     review: str = Field(min_length=1, max_length=1000, description="教师评语")
 
 
-class DrawingAiRequest(BaseModel):
-    prompt: str = Field(min_length=2, max_length=100, description="想要画什么，例如：星空下的山")
-    course_id: int
-
-
-class DrawingAiResult(BaseModel):
-    strokes: str
-    title: str
-    theme: str = ""
-    degraded: bool = True
-
-
 class DrawingOut(BaseModel):
     id: int
     course_id: int
