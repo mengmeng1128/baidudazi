@@ -86,6 +86,13 @@ function fill(account: DemoAccount) {
         </el-button>
       </el-form>
 
+      <p class="login__register">
+        还没有账号？
+        <el-link type="primary" :underline="false" @click="router.push('/register')">
+          学生 / 教师注册
+        </el-link>
+      </p>
+
       <div class="login__demo">
         <p class="jw-muted">演示账号（虚构，密码均为 Demo@123）</p>
         <div class="login__demo-btns">
@@ -150,6 +157,13 @@ function fill(account: DemoAccount) {
   margin-top: 20px;
   border-top: 1px dashed var(--jw-border);
   padding-top: 12px;
+}
+
+.login__register {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--jw-muted);
+  text-align: center;
 }
 
 .login__demo-btns {

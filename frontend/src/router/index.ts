@@ -17,6 +17,12 @@ const routes: RouteRecordRaw[] = [
     meta: { public: true, title: '登录' },
   },
   {
+    path: '/register',
+    name: 'register',
+    component: () => import('@/views/auth/RegisterView.vue'),
+    meta: { public: true, title: '注册' },
+  },
+  {
     path: '/student',
     component: BasicLayout,
     meta: { role: 'student' },
@@ -312,8 +318,8 @@ router.beforeEach((to) => {
   document.title = to.meta.title ? `${to.meta.title} · ${appTitle}` : appTitle
 
   if (to.meta.public) {
-    // 已登录用户访问登录页：直接送回本角色首页
-    if (to.path === '/login' && store.isLoggedIn && store.user) {
+    // 已登录用户访问登录页/注册页：直接送回本角色首页
+    if ((to.path === '/login' || to.path === '/register') && store.isLoggedIn && store.user) {
       return HOME_BY_ROLE[store.user.role]
     }
     return true
