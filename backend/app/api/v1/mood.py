@@ -7,6 +7,7 @@ from app.db.session import get_db
 from app.models.entities import User
 from app.schemas.mood import (
     AdminReviewRequest,
+    ResolveRequest,
     TeacherReplyRequest,
     WhisperCreate,
     WhisperOut,
@@ -29,6 +30,21 @@ def create_whisper(
 ) -> dict:
     """落库为 pending，AI 先回一句（无 Key 时模板 + ai_degraded=true）；管理员审核通过后教师可见。"""
     return mood_service.create_whisper(db, user, payload)
+
+
+@router.patch(
+    "/mood/whispers/{whisper_id}/resolve",
+    response_model=WhisperOut,
+    summary="放下心事：树上那颗球升空变成星星（学生，可改色）",
+)
+def resolve_whisper(
+    whisper_id: int,
+    payload: ResolveRequest,
+    user: User = Depends(require_roles("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    """幂等：重复调用只更新颜色/位置；位置留空时按 id 稳定分配。"""
+    return mood_service.resolve_whisper(db, user, whisper_id, payload)
 
 
 @router.get("/mood/whispers/my", response_model=list[WhisperOut], summary="我的心事（学生）")
