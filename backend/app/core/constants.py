@@ -12,8 +12,8 @@ GRADE_WARNING_THRESHOLD = 60.0          # 低于该分数在学情页预警
 DEFAULT_ASSIGNMENT_LATE_ALLOWED = True  # 截止后仍可提交，标记迟交
 
 # ---------- 专注（服务端结算口径） ----------
-FOCUS_MIN_PLANNED_MINUTES = 10
-FOCUS_MAX_PLANNED_MINUTES = 120
+FOCUS_MIN_PLANNED_MINUTES = 5
+FOCUS_MAX_PLANNED_MINUTES = 180
 FOCUS_DAILY_CAP_MINUTES = 180           # 每日发放成长值上限
 FOCUS_DAILY_MAX_SESSIONS = 8            # 每日计分会话数上限
 FOCUS_MIN_EFFECTIVE_SECONDS = 60        # 少于 60 秒不计分
@@ -55,6 +55,37 @@ PET_OUTFITS = [
     ("sweater", "节日毛衣", 1100),
     ("halo", "发光项圈", 1300),
 ]
+
+# ---------- 萌宠配饰（帽子/围巾/耳机/眼镜，四个槽位可同时穿戴） ----------
+PET_ACC_SLOTS = [
+    ("hat", "帽子"),
+    ("neck", "围巾 / 项饰"),
+    ("ear", "耳机"),
+    ("eye", "眼镜"),
+]
+
+PET_ACCESSORIES = [
+    ("hat", "none", "不戴", 0),
+    ("hat", "beanie", "针织帽", 60),
+    ("hat", "party", "派对尖帽", 320),
+    ("hat", "beret", "贝雷帽", 760),
+    ("neck", "none", "不戴", 0),
+    ("neck", "knit", "针织围巾", 90),
+    ("neck", "bow", "小蝴蝶结", 400),
+    ("neck", "bell", "铃铛项圈", 820),
+    ("ear", "none", "不戴", 0),
+    ("ear", "headphone", "猫耳耳机", 150),
+    ("ear", "buds", "无线耳机", 520),
+    ("ear", "armor", "战斗耳机", 950),
+    ("eye", "none", "不戴", 0),
+    ("eye", "round", "圆框眼镜", 200),
+    ("eye", "sun", "太阳镜", 600),
+    ("eye", "star", "星星眼镜", 1000),
+]
+
+# ---------- 在线画图 ----------
+# 语言类课程不开放画图：课程名命中关键词即拒绝（前端下拉同步过滤）
+DRAWING_UNSUPPORTED_COURSE_KEYWORDS = ("英语",)
 
 # ---------- 演示数据 ----------
 DEMO_PASSWORD = "Demo@123"              # 仅种子脚本使用；README 标注演示口令

@@ -9,12 +9,25 @@ import { HOME_BY_ROLE, useUserStore } from '@/stores/user'
  * - hash 模式：刷新/静态托管都不需要服务端 rewrite。
  */
 const routes: RouteRecordRaw[] = [
-  { path: '/', redirect: '/login' },
+  // 根路径直接进演示入口：把链接发给老师/评委，点开即进入（见 DemoEntryView）
+  { path: '/', redirect: '/demo' },
+  {
+    path: '/demo',
+    name: 'demo',
+    component: () => import('@/views/auth/DemoEntryView.vue'),
+    meta: { public: true, title: '演示入口' },
+  },
   {
     path: '/login',
     name: 'login',
     component: () => import('@/views/auth/LoginView.vue'),
     meta: { public: true, title: '登录' },
+  },
+  {
+    path: '/register',
+    name: 'register',
+    component: () => import('@/views/auth/RegisterView.vue'),
+    meta: { public: true, title: '注册' },
   },
   {
     path: '/student',
@@ -57,6 +70,12 @@ const routes: RouteRecordRaw[] = [
         name: 'student-videos',
         component: () => import('@/views/student/VideosView.vue'),
         meta: { title: '课程视频', role: 'student' },
+      },
+      {
+        path: 'resources',
+        name: 'student-resources',
+        component: () => import('@/views/student/ResourcesView.vue'),
+        meta: { title: '课程资料', role: 'student' },
       },
       {
         path: 'drawing',
@@ -175,6 +194,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '课程视频', role: 'teacher' },
       },
       {
+        path: 'courses/:id(\\d+)/resources',
+        name: 'teacher-course-resources',
+        component: () => import('@/views/teacher/ResourcesView.vue'),
+        meta: { title: '课程资料', role: 'teacher' },
+      },
+      {
         path: 'assignments',
         name: 'teacher-assignments',
         component: () => import('@/views/teacher/AssignmentsView.vue'),
@@ -216,6 +241,12 @@ const routes: RouteRecordRaw[] = [
         name: 'teacher-videos',
         component: () => import('@/views/teacher/CourseGateView.vue'),
         meta: { title: '课程视频', role: 'teacher', feature: 'videos' },
+      },
+      {
+        path: 'resources',
+        name: 'teacher-resources',
+        component: () => import('@/views/teacher/CourseGateView.vue'),
+        meta: { title: '课程资料', role: 'teacher', feature: 'resources' },
       },
       {
         path: 'mood',
@@ -308,12 +339,12 @@ const router = createRouter({
 
 router.beforeEach((to) => {
   const store = useUserStore()
-  const appTitle = 'AI 赋能高校教务管理系统'
+  const appTitle = 'AI 赋能高校教育系统'
   document.title = to.meta.title ? `${to.meta.title} · ${appTitle}` : appTitle
 
   if (to.meta.public) {
-    // 已登录用户访问登录页：直接送回本角色首页
-    if (to.path === '/login' && store.isLoggedIn && store.user) {
+    // 已登录用户访问登录页/注册页：直接送回本角色首页
+    if ((to.path === '/login' || to.path === '/register') && store.isLoggedIn && store.user) {
       return HOME_BY_ROLE[store.user.role]
     }
     return true

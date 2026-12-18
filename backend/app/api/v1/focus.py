@@ -16,6 +16,7 @@ from app.schemas.ai_focus import (
     HeartbeatResult,
     LeaveRequest,
     LeaveResult,
+    PetAccessoryRequest,
     PetOutfitRequest,
     PetSpeciesRequest,
     PetState,
@@ -99,3 +100,13 @@ def choose_outfit(
 ) -> dict:
     """成长值未达门槛返回 409 OUTFIT_LOCKED；outfit_id=none 表示脱下。"""
     return focus_service.wear_outfit(db, user, payload.outfit_id)
+
+
+@router.post("/pet/accessory", response_model=PetState, summary="戴/摘萌宠配饰（帽子/围巾/耳机/眼镜）")
+def choose_accessory(
+    payload: PetAccessoryRequest,
+    user: User = Depends(require_roles("student")),
+    db: Session = Depends(get_db),
+) -> dict:
+    """slot ∈ hat/neck/ear/eye，四个槽位可同时穿戴；item=none 摘下；未解锁 409 ACCESSORY_LOCKED。"""
+    return focus_service.wear_accessory(db, user, payload.slot, payload.item)

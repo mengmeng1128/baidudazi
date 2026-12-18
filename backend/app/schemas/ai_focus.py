@@ -99,6 +99,16 @@ class OutfitItem(BaseModel):
     wearing: bool
 
 
+class AccessoryItem(BaseModel):
+    slot: str
+    slot_name: str
+    id: str
+    name: str
+    exp_required: int
+    unlocked: bool
+    wearing: bool
+
+
 class PetState(BaseModel):
     nickname: str
     exp: int
@@ -112,6 +122,8 @@ class PetState(BaseModel):
     next_threshold: int | None = None
     to_next: int | None = Field(default=None, description="距离下一阶段还差多少成长值")
     outfits: list[OutfitItem] = Field(default_factory=list, description="衣服柜：解锁与穿戴状态")
+    accessories: dict[str, str] = Field(default_factory=dict, description="当前配饰 slot -> item")
+    accessory_items: list[AccessoryItem] = Field(default_factory=list, description="配饰库：按槽位列出解锁与穿戴")
 
 
 class PetSpeciesRequest(BaseModel):
@@ -120,6 +132,11 @@ class PetSpeciesRequest(BaseModel):
 
 class PetOutfitRequest(BaseModel):
     outfit_id: str = Field(description="衣服 code，如 scarf；none 表示不着装")
+
+
+class PetAccessoryRequest(BaseModel):
+    slot: str = Field(description="配饰槽位：hat / neck / ear / eye")
+    item: str = Field(description="配饰 code，如 beanie；none 表示摘下该槽")
 
 
 class FocusFinishResult(BaseModel):

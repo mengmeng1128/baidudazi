@@ -29,7 +29,7 @@ onMounted(load)
     <el-card shadow="never" style="margin-bottom: 12px">
       <h2 style="margin: 0 0 6px; font-size: 20px">成绩与学情</h2>
       <p class="jw-muted" style="margin: 0">
-        总评 = 平时 40% + 期末 60%，由教务系统统一计算。低于 {{ threshold }} 分会在下方标红提示。
+        总评 = 平时 40% + 期末 60%，由系统统一计算。低于 {{ threshold }} 分会在下方标红提示。
       </p>
     </el-card>
 

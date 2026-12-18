@@ -14,6 +14,7 @@ const FEATURE_LABEL: Record<string, string> = {
   classroom: '班级空间',
   drawings: '在线评图',
   videos: '课程视频',
+  resources: '课程资料',
   mood: '情绪树洞',
   profiles: '学生画像',
   groups: '班级分组',

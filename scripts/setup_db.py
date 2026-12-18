@@ -108,6 +108,48 @@ def main() -> None:
             "ALTER TABLE pet ADD COLUMN outfit VARCHAR(16) NULL "
             "COMMENT '穿戴的衣服 code，未穿为 NULL' AFTER species",
         )
+        ensure_column(
+            conn,
+            settings.DB_NAME,
+            "pet",
+            "accessories",
+            "ALTER TABLE pet ADD COLUMN accessories VARCHAR(128) NULL "
+            "COMMENT '配饰，逗号分隔 slot:item，如 hat:beanie,eye:round' AFTER outfit",
+        )
+
+        # 增量列（3D 树洞：心事放下后变成天上的星）
+        ensure_column(
+            conn,
+            settings.DB_NAME,
+            "mood_whisper",
+            "is_resolved",
+            "ALTER TABLE mood_whisper ADD COLUMN is_resolved TINYINT(1) NOT NULL DEFAULT 0 "
+            "COMMENT '心事是否已放下（1=已变成星星）' AFTER reviewed_at",
+        )
+        ensure_column(
+            conn,
+            settings.DB_NAME,
+            "mood_whisper",
+            "star_color",
+            "ALTER TABLE mood_whisper ADD COLUMN star_color VARCHAR(16) NULL "
+            "COMMENT '星星颜色 #RRGGBB，未放下为空' AFTER is_resolved",
+        )
+        ensure_column(
+            conn,
+            settings.DB_NAME,
+            "mood_whisper",
+            "star_pos",
+            "ALTER TABLE mood_whisper ADD COLUMN star_pos VARCHAR(32) NULL "
+            "COMMENT '星星在天上的位置 az:alt，未放下为空' AFTER star_color",
+        )
+        ensure_column(
+            conn,
+            settings.DB_NAME,
+            "mood_whisper",
+            "resolved_at",
+            "ALTER TABLE mood_whisper ADD COLUMN resolved_at DATETIME NULL "
+            "COMMENT '放下的时间，只记一次' AFTER star_pos",
+        )
     finally:
         conn.close()
 

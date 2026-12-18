@@ -17,6 +17,10 @@ export interface Whisper {
   reviewed_at: string
   mine: boolean
   ai_degraded: boolean
+  is_resolved: boolean
+  star_color: string
+  star_pos: string
+  resolved_at: string
 }
 
 export interface WhisperPayload {
@@ -29,6 +33,8 @@ export interface WhisperPayload {
 
 export const moodApi = {
   create: (payload: WhisperPayload) => http.post<Whisper>('/mood/whispers', payload),
+  resolve: (id: number, payload: { color: string; star_pos?: string }) =>
+    http.patch<Whisper>(`/mood/whispers/${id}/resolve`, payload),
   my: () => http.get<Whisper[]>('/mood/whispers/my'),
   byCourse: (courseId: number) => http.get<Whisper[]>(`/courses/${courseId}/mood/whispers`),
   teacherReply: (id: number, reply: string) => http.post<Whisper>(`/mood/whispers/${id}/teacher-reply`, { reply }),

@@ -19,6 +19,8 @@ from app.core.constants import (
     FOCUS_LEAVE_PENALTY,
     FOCUS_MAX_AWAY_SECONDS_PER_LEAVE,
     FOCUS_MIN_EFFECTIVE_SECONDS,
+    PET_ACCESSORIES,
+    PET_ACC_SLOTS,
     PET_OUTFITS,
     PET_SPECIES,
     PET_STAGES,
@@ -32,6 +34,24 @@ STAGE_NAMES = {"egg": "蛋", "baby": "幼崽", "teen": "少年", "adult": "成�
 SPECIES_NAMES = dict(PET_SPECIES)
 OUTFIT_NAMES = {code: name for code, name, _ in PET_OUTFITS}
 OUTFIT_REQUIRED = {code: required for code, _, required in PET_OUTFITS}
+ACC_SLOT_NAMES = {slot: name for slot, name in PET_ACC_SLOTS}
+ACC_NAMES = {(slot, item): name for slot, item, name, _ in PET_ACCESSORIES}
+ACC_REQUIRED = {(slot, item): required for slot, item, _, required in PET_ACCESSORIES}
+
+
+def _parse_accessories(raw: str | None) -> dict[str, str]:
+    data: dict[str, str] = {}
+    for part in (raw or "").split(","):
+        if ":" not in part:
+            continue
+        slot, item = part.split(":", 1)
+        if slot in ACC_SLOT_NAMES and item and item != "none":
+            data[slot] = item
+    return data
+
+
+def _dump_accessories(data: dict[str, str]) -> str:
+    return ",".join(f"{slot}:{item}" for slot, item in data.items() if item and item != "none")
 STATUS_RUNNING = "running"
 STATUS_FINISHED = "finished"
 
@@ -100,6 +120,19 @@ def pet_state(pet: Pet) -> dict:
                 "wearing": code == outfit,
             }
             for code, name, required in PET_OUTFITS
+        ],
+        "accessories": _parse_accessories(pet.accessories),
+        "accessory_items": [
+            {
+                "slot": slot,
+                "slot_name": ACC_SLOT_NAMES[slot],
+                "id": item,
+                "name": name,
+                "exp_required": required,
+                "unlocked": exp >= required,
+                "wearing": _parse_accessories(pet.accessories).get(slot) == item,
+            }
+            for slot, item, name, required in PET_ACCESSORIES
         ],
     }
 
@@ -402,6 +435,32 @@ def wear_outfit(db: Session, user: User, outfit_id: str) -> dict:
             detail={"exp": pet.exp or 0, "exp_required": required},
         )
     pet.outfit = None if outfit_id == "none" else outfit_id
+    db.commit()
+    db.refresh(pet)
+    return pet_state(pet)
+
+
+def wear_accessory(db: Session, user: User, slot: str, item: str) -> dict:
+    """戴/摘配饰：四个槽位各占一件，累计成长值达标解锁；item=none 摘下该槽。"""
+    if slot not in ACC_SLOT_NAMES:
+        raise AppError("INVALID_SLOT", "没有这个配饰槽位", 400, detail={"allowed": list(ACC_SLOT_NAMES)})
+    if (slot, item) not in ACC_NAMES:
+        raise AppError("INVALID_ACCESSORY", "这个槽位没有该配饰", 400, detail={"slot": slot})
+    pet = _get_pet(db, _student_id(db, user))
+    required = ACC_REQUIRED[(slot, item)]
+    if (pet.exp or 0) < required:
+        raise AppError(
+            "ACCESSORY_LOCKED",
+            f"累计成长值达到 {required} 才解锁「{ACC_NAMES[(slot, item)]}」，继续专注即可获得",
+            409,
+            detail={"exp": pet.exp or 0, "exp_required": required},
+        )
+    data = _parse_accessories(pet.accessories)
+    if item == "none":
+        data.pop(slot, None)
+    else:
+        data[slot] = item
+    pet.accessories = _dump_accessories(data)
     db.commit()
     db.refresh(pet)
     return pet_state(pet)

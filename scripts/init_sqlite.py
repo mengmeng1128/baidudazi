@@ -54,6 +54,7 @@ import app.models.entities  # noqa: E402,F401
 import app.models.identity  # noqa: E402,F401
 import app.models.mood  # noqa: E402,F401
 import app.models.prestudy  # noqa: E402,F401
+import app.models.resource  # noqa: E402,F401
 import app.models.teaching  # noqa: E402,F401
 import app.models.video  # noqa: E402,F401
 

@@ -7,7 +7,7 @@ import { HOME_BY_ROLE, useUserStore, type Role } from '@/stores/user'
 interface NavItem {
   label: string
   path: string
-  /** ready=false 表示该模块尚未实现（D2 上线），点击给提示而不跳转 */
+  /** ready=false 表示该模块尚未实现，点击给提示而不跳转 */
   ready: boolean
 }
 
@@ -31,6 +31,7 @@ const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { label: '班级', path: '/student/classroom', ready: true },
     { label: '画图', path: '/student/drawing', ready: true },
     { label: '视频', path: '/student/videos', ready: true },
+    { label: '资料', path: '/student/resources', ready: true },
     { label: '树洞', path: '/student/mood', ready: true },
     { label: '成绩', path: '/student/grades', ready: true },
     { label: '专注', path: '/student/focus', ready: true },
@@ -45,6 +46,7 @@ const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { label: '班级', path: '/teacher/classroom', ready: true },
     { label: '画图', path: '/teacher/drawings', ready: true },
     { label: '视频', path: '/teacher/videos', ready: true },
+    { label: '资料', path: '/teacher/resources', ready: true },
     { label: '树洞', path: '/teacher/mood', ready: true },
     { label: '画像', path: '/teacher/profiles', ready: true },
     { label: '分组', path: '/teacher/groups', ready: true },
@@ -68,7 +70,7 @@ const home = computed(() => HOME_BY_ROLE[role.value])
 
 function pick(item: NavItem) {
   if (!item.ready) {
-    ElMessage.info(`「${item.label}」在 D2 上线，届时接通真实数据`)
+    ElMessage.info(`「${item.label}」还在建设中，开放后会在这里进入`)
     return
   }
   router.push(item.path)
@@ -94,7 +96,7 @@ async function handleLogout() {
     <header class="layout__header">
       <div class="brand" @click="router.push(home)">
         <span class="brand__dot" />
-        <span class="brand__text">知衡教务</span>
+        <span class="brand__text">知衡教育</span>
       </div>
       <div class="operator">
         <el-tag size="small" effect="plain" type="warning">{{ ROLE_LABEL[role] }}</el-tag>
@@ -116,12 +118,8 @@ async function handleLogout() {
             @click="pick(item)"
           >
             {{ item.label }}
-            <span v-if="!item.ready" class="aside-item__hint">D2</span>
           </button>
         </nav>
-        <p class="jw-muted" style="margin-top: 24px">
-          D1 骨架：仅登录与角色隔离已接通，其余模块按顺序上线。
-        </p>
       </aside>
 
       <main class="layout__main">
@@ -130,8 +128,14 @@ async function handleLogout() {
     </div>
 
     <!-- 手机端底部 Tab -->
-    <!-- 助教全局浮球：三角色都可进入（D2 后半） -->
-    <button class="assistant-fab" type="button" :title="`AI 助教`" @click="router.push(`/${role}/assistant`)">
+    <!-- 助教全局浮球：三角色都可进入（D2 后半）；助手页自身不显示，否则手机宽度下会压住"发送" -->
+    <button
+      v-if="!route.path.endsWith('/assistant')"
+      class="assistant-fab"
+      type="button"
+      :title="`AI 助教`"
+      @click="router.push(`/${role}/assistant`)"
+    >
       <span class="assistant-fab__dot" />
       助教
     </button>
@@ -247,13 +251,7 @@ async function handleLogout() {
   color: #b9b1a7;
 }
 
-.aside-item__hint {
-  font-size: 11px;
-  border: 1px solid var(--jw-border);
-  border-radius: 6px;
-  padding: 0 4px;
-  color: #b9b1a7;
-}
+
 
 .layout__main {
   flex: 1;
