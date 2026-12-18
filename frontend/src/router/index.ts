@@ -321,7 +321,7 @@ const router = createRouter({
 
 router.beforeEach((to) => {
   const store = useUserStore()
-  const appTitle = 'AI 赋能高校教务管理系统'
+  const appTitle = 'AI 赋能高校教育系统'
   document.title = to.meta.title ? `${to.meta.title} · ${appTitle}` : appTitle
 
   if (to.meta.public) {

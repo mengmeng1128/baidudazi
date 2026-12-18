@@ -248,7 +248,8 @@ def generate(db: Session, user: User, prompt: str, course_id: int) -> dict:
     prompt = (prompt or "").strip()
     if len(prompt) < 2:
         raise AppError("PROMPT_TOO_SHORT", "描述太短，写两个词以上，例如：星空下的山", 400)
-    drawing_service._course(db, course_id)
+    course = drawing_service._course(db, course_id)
+    drawing_service.assert_drawing_course(course)
     sid = drawing_service._student_id(db, user)
     if not drawing_service._enrolled(db, sid, course_id):
         raise AppError("NOT_ENROLLED", "没有选这门课", 403)

@@ -11,6 +11,7 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.constants import DRAWING_UNSUPPORTED_COURSE_KEYWORDS
 from app.core.errors import AppError
 from app.models.course import Course, Enrollment
 from app.models.drawing import Drawing
@@ -91,8 +92,19 @@ def _student_info(db: Session, student_id: int):
     ).first()
 
 
+def assert_drawing_course(course: Course) -> None:
+    """英语等语言类课程不开放画图：课程名命中关键词即拒绝，前端下拉也会过滤掉。"""
+    if any(k in course.name for k in DRAWING_UNSUPPORTED_COURSE_KEYWORDS):
+        raise AppError(
+            "DRAWING_COURSE_UNSUPPORTED",
+            f"「{course.name}」不开放在线画图，请选择专业类课程",
+            400,
+        )
+
+
 def save_drawing(db: Session, user: User, course_id: int, payload) -> dict:
     course = _course(db, course_id)
+    assert_drawing_course(course)
     sid = _student_id(db, user)
     if not _enrolled(db, sid, course_id):
         raise AppError("NOT_ENROLLED", "还没选这门课，不能提交画作", 403)

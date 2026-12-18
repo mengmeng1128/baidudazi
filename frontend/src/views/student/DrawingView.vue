@@ -14,6 +14,9 @@ interface Stroke {
 const LOGW = 800
 const LOGH = 480
 
+// 英语等语言类课程不开放画图（与后端 DRAWING_UNSUPPORTED_COURSE_KEYWORDS 保持一致）
+const DRAWING_EXCLUDED_KEYWORDS = ['英语']
+
 const myCourses = ref<EnrollmentItem[]>([])
 const courseId = ref<number | null>(null)
 const works = ref<DrawingItem[]>([])
@@ -37,7 +40,9 @@ const cards = computed(() =>
 async function loadCourses() {
   try {
     const res = await enrollApi.my()
-    myCourses.value = res.data.filter((c) => c.status === 'selected')
+    myCourses.value = res.data
+      .filter((c) => c.status === 'selected')
+      .filter((c) => !DRAWING_EXCLUDED_KEYWORDS.some((k) => c.name.includes(k)))
     if (!courseId.value && myCourses.value.length) {
       courseId.value = myCourses.value[0].course_id
       await loadWorks()
@@ -250,7 +255,7 @@ onMounted(async () => {
           />
         </el-select>
       </div>
-      <el-empty v-if="myCourses.length === 0" description="还没有选课，先去选课中心选课" :image-size="72" />
+      <el-empty v-if="myCourses.length === 0" description="暂无可画图的课程（语言类课程不开放画图）" :image-size="72" />
     </el-card>
 
     <el-card v-if="courseId" shadow="never" style="margin-bottom: 12px">

@@ -78,7 +78,7 @@ onMounted(async () => {
         <div>
           <h2 style="margin: 0 0 6px; font-size: 20px">成绩录入</h2>
           <p class="jw-muted" style="margin: 0">
-            总评 = 平时 40% + 期末 60%，保存后由教务系统统一计算；右侧为预览，可能与库内结果差 0.01 以内。
+            总评 = 平时 40% + 期末 60%，保存后由系统统一计算；右侧为预览，可能与库内结果差 0.01 以内。
           </p>
         </div>
         <el-button type="primary" :loading="saving" @click="save">保存成绩</el-button>

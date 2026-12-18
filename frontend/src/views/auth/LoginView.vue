@@ -55,7 +55,7 @@ function fill(account: DemoAccount) {
 <template>
   <div class="login">
     <section class="login__intro">
-      <h1>AI 赋能高校教务管理系统</h1>
+      <h1>AI 赋能高校教育系统</h1>
       <p>一套系统承载学生、教师、教务三种角色。课程设计演示项目，数据全部虚构。</p>
       <ul>
         <li>学生：只看自己的课表、作业与成绩</li>

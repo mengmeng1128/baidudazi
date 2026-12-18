@@ -83,6 +83,10 @@ PET_ACCESSORIES = [
     ("eye", "star", "星星眼镜", 1000),
 ]
 
+# ---------- 在线画图 ----------
+# 语言类课程不开放画图：课程名命中关键词即拒绝（前端下拉同步过滤）
+DRAWING_UNSUPPORTED_COURSE_KEYWORDS = ("英语",)
+
 # ---------- 演示数据 ----------
 DEMO_PASSWORD = "Demo@123"              # 仅种子脚本使用；README 标注演示口令
 SEMESTERS = ["2026-2027-1", "2025-2026-2"]

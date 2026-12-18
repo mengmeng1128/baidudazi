@@ -94,7 +94,7 @@ async function handleLogout() {
     <header class="layout__header">
       <div class="brand" @click="router.push(home)">
         <span class="brand__dot" />
-        <span class="brand__text">知衡教务</span>
+        <span class="brand__text">知衡教育</span>
       </div>
       <div class="operator">
         <el-tag size="small" effect="plain" type="warning">{{ ROLE_LABEL[role] }}</el-tag>

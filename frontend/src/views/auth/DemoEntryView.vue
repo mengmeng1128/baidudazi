@@ -58,7 +58,7 @@ onMounted(() => {
 <template>
   <div class="demo">
     <div class="demo__card">
-      <h1>AI 赋能高校教务管理系统</h1>
+      <h1>AI 赋能高校教育系统</h1>
       <p class="demo__tip">演示入口：点开即进入，无需账号密码。</p>
 
       <p class="demo__status">{{ status }}</p>
