@@ -7,7 +7,7 @@ import { HOME_BY_ROLE, useUserStore, type Role } from '@/stores/user'
 interface NavItem {
   label: string
   path: string
-  /** ready=false 表示该模块尚未实现（D2 上线），点击给提示而不跳转 */
+  /** ready=false 表示该模块尚未实现，点击给提示而不跳转 */
   ready: boolean
 }
 
@@ -68,7 +68,7 @@ const home = computed(() => HOME_BY_ROLE[role.value])
 
 function pick(item: NavItem) {
   if (!item.ready) {
-    ElMessage.info(`「${item.label}」在 D2 上线，届时接通真实数据`)
+    ElMessage.info(`「${item.label}」还在建设中，开放后会在这里进入`)
     return
   }
   router.push(item.path)
@@ -116,12 +116,8 @@ async function handleLogout() {
             @click="pick(item)"
           >
             {{ item.label }}
-            <span v-if="!item.ready" class="aside-item__hint">D2</span>
           </button>
         </nav>
-        <p class="jw-muted" style="margin-top: 24px">
-          D1 骨架：仅登录与角色隔离已接通，其余模块按顺序上线。
-        </p>
       </aside>
 
       <main class="layout__main">
@@ -253,13 +249,7 @@ async function handleLogout() {
   color: #b9b1a7;
 }
 
-.aside-item__hint {
-  font-size: 11px;
-  border: 1px solid var(--jw-border);
-  border-radius: 6px;
-  padding: 0 4px;
-  color: #b9b1a7;
-}
+
 
 .layout__main {
   flex: 1;
