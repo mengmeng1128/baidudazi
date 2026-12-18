@@ -130,8 +130,14 @@ async function handleLogout() {
     </div>
 
     <!-- 手机端底部 Tab -->
-    <!-- 助教全局浮球：三角色都可进入（D2 后半） -->
-    <button class="assistant-fab" type="button" :title="`AI 助教`" @click="router.push(`/${role}/assistant`)">
+    <!-- 助教全局浮球：三角色都可进入（D2 后半）；助手页自身不显示，否则手机宽度下会压住"发送" -->
+    <button
+      v-if="!route.path.endsWith('/assistant')"
+      class="assistant-fab"
+      type="button"
+      :title="`AI 助教`"
+      @click="router.push(`/${role}/assistant`)"
+    >
       <span class="assistant-fab__dot" />
       助教
     </button>
