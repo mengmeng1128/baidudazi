@@ -108,6 +108,14 @@ def main() -> None:
             "ALTER TABLE pet ADD COLUMN outfit VARCHAR(16) NULL "
             "COMMENT '穿戴的衣服 code，未穿为 NULL' AFTER species",
         )
+        ensure_column(
+            conn,
+            settings.DB_NAME,
+            "pet",
+            "accessories",
+            "ALTER TABLE pet ADD COLUMN accessories VARCHAR(128) NULL "
+            "COMMENT '配饰，逗号分隔 slot:item，如 hat:beanie,eye:round' AFTER outfit",
+        )
 
         # 增量列（3D 树洞：心事放下后变成天上的星）
         ensure_column(

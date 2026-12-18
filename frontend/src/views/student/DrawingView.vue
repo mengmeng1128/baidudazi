@@ -22,6 +22,10 @@ const busy = ref(false)
 const title = ref('')
 const color = ref('#c96a3d')
 const brush = ref(4)
+type Tool = 'pen' | 'rect' | 'circle' | 'triangle' | 'line'
+const tool = ref<Tool>('pen')
+const aiPrompt = ref('')
+const aiBusy = ref(false)
 const strokes = ref<Stroke[]>([])
 const drawing = ref(false)
 const canvasEl = ref<HTMLCanvasElement | null>(null)
@@ -90,11 +94,52 @@ function pos(e: PointerEvent, el: HTMLCanvasElement): Point {
   return [((e.clientX - r.left) / r.width) * el.width, ((e.clientY - r.top) / r.height) * el.height]
 }
 
+let shapeStart: Point | null = null
+
+/** 方形/圆形/三角/直线都转成点集，沿用既有笔画格式：保存与教师端评图无需改动 */
+function shapePoints(kind: Tool, a: Point, b: Point): Point[] {
+  if (kind === 'line') return [a, b]
+  if (kind === 'rect') {
+    return [
+      [a[0], a[1]],
+      [b[0], a[1]],
+      [b[0], b[1]],
+      [a[0], b[1]],
+      [a[0], a[1]],
+    ]
+  }
+  const cx = (a[0] + b[0]) / 2
+  const cy = (a[1] + b[1]) / 2
+  if (kind === 'circle') {
+    const rx = Math.abs(b[0] - a[0]) / 2
+    const ry = Math.abs(b[1] - a[1]) / 2
+    const pts: Point[] = []
+    for (let i = 0; i <= 48; i += 1) {
+      const t = (i / 48) * Math.PI * 2
+      pts.push([cx + Math.cos(t) * rx, cy + Math.sin(t) * ry])
+    }
+    return pts
+  }
+  // 三角形：以拖拽框为外接矩形
+  return [
+    [cx, a[1]],
+    [b[0], b[1]],
+    [a[0], b[1]],
+    [cx, a[1]],
+  ]
+}
+
 function onDown(e: PointerEvent) {
   const el = canvasEl.value
   if (!el) return
   drawing.value = true
-  strokes.value.push({ c: color.value, w: brush.value, p: [pos(e, el)] })
+  const p = pos(e, el)
+  if (tool.value === 'pen') {
+    strokes.value.push({ c: color.value, w: brush.value, p: [p] })
+  } else {
+    shapeStart = p
+    strokes.value.push({ c: color.value, w: brush.value, p: shapePoints(tool.value, p, p) })
+  }
   redraw()
 }
 
@@ -102,12 +147,42 @@ function onMove(e: PointerEvent) {
   if (!drawing.value) return
   const el = canvasEl.value
   if (!el) return
-  strokes.value[strokes.value.length - 1].p.push(pos(e, el))
+  const p = pos(e, el)
+  if (tool.value === 'pen') {
+    strokes.value[strokes.value.length - 1].p.push(p)
+  } else if (shapeStart) {
+    strokes.value[strokes.value.length - 1].p = shapePoints(tool.value, shapeStart, p)
+  }
   redraw()
 }
 
 function onUp() {
   drawing.value = false
+  shapeStart = null
+}
+
+/** 一键 AI 生成：按描述生成图案铺到画布，可继续手改后再保存 */
+async function aiGenerate() {
+  if (!courseId.value) return
+  const prompt = aiPrompt.value.trim()
+  if (prompt.length < 2) {
+    ElMessage.warning('写下想画什么，例如：星空下的山、海边的城市、森林里的小屋')
+    return
+  }
+  aiBusy.value = true
+  try {
+    const res = await drawingApi.aiGenerate({ prompt, course_id: courseId.value })
+    strokes.value = JSON.parse(res.data.strokes) as Stroke[]
+    title.value = res.data.title
+    redraw()
+    ElMessage.success(
+      res.data.degraded ? '已按描述生成图案（算法生成，接模型 Key 后会由 AI 更细致地画）' : 'AI 已按描述画好了',
+    )
+  } catch {
+    /* 拦截器已提示 */
+  } finally {
+    aiBusy.value = false
+  }
 }
 
 function undo() {
@@ -193,6 +268,25 @@ onMounted(async () => {
         @pointerup="onUp"
         @pointerleave="onUp"
       />
+      <div class="tools tools--shapes">
+        <el-button-group>
+          <el-button size="small" :type="tool === 'pen' ? 'primary' : 'default'" @click="tool = 'pen'">画笔</el-button>
+          <el-button size="small" :type="tool === 'rect' ? 'primary' : 'default'" @click="tool = 'rect'">方形</el-button>
+          <el-button size="small" :type="tool === 'circle' ? 'primary' : 'default'" @click="tool = 'circle'">圆形</el-button>
+          <el-button size="small" :type="tool === 'triangle' ? 'primary' : 'default'" @click="tool = 'triangle'">三角</el-button>
+          <el-button size="small" :type="tool === 'line' ? 'primary' : 'default'" @click="tool = 'line'">直线</el-button>
+        </el-button-group>
+        <span class="jw-muted" style="font-size: 12px">形状：按住拖动即可</span>
+      </div>
+      <div class="tools tools--ai">
+        <el-input
+          v-model="aiPrompt"
+          maxlength="100"
+          placeholder="一键 AI 生成：描述想画的东西，例如 星空下的山 / 海边的城市 / 森林里的小屋"
+          style="flex: 1; min-width: 220px"
+        />
+        <el-button type="success" size="small" :loading="aiBusy" @click="aiGenerate">一键 AI 生成</el-button>
+      </div>
       <div class="tools">
         <el-color-picker v-model="color" size="small" />
         <span class="jw-muted" style="font-size: 12px">粗细</span>

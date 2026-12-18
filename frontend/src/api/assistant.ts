@@ -59,6 +59,16 @@ export interface OutfitItem {
   wearing: boolean
 }
 
+export interface AccessoryItem {
+  slot: string
+  slot_name: string
+  id: string
+  name: string
+  exp_required: number
+  unlocked: boolean
+  wearing: boolean
+}
+
 export interface PetState {
   nickname: string
   exp: number
@@ -72,6 +82,8 @@ export interface PetState {
   next_threshold: number | null
   to_next: number | null
   outfits: OutfitItem[]
+  accessories: Record<string, string>
+  accessory_items: AccessoryItem[]
 }
 
 export interface TodayStat {
@@ -146,4 +158,6 @@ export const focusApi = {
   pet: () => http.get<PetState>('/focus/pet'),
   setSpecies: (species: string) => http.post<PetState>('/focus/pet/species', { species }),
   wearOutfit: (outfitId: string) => http.post<PetState>('/focus/pet/outfit', { outfit_id: outfitId }),
+  wearAccessory: (slot: string, item: string) =>
+    http.post<PetState>('/focus/pet/accessory', { slot, item }),
 }

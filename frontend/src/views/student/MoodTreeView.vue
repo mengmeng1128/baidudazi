@@ -37,6 +37,10 @@ const STARS = [
 
 const form = reactive({ mood: 'calm', branch: 'leaf', slot: 0, content: '' })
 
+// 埋心事不需要学生选情绪/位置：按序号自动轮换，保证树上分布与颜色自然多样
+const BRANCH_IDS = BRANCHES.map((b) => b.id)
+const MOOD_IDS = MOODS.map((m) => m.id)
+
 const treeWhispers = computed(() => whispers.value.filter((w) => w.course_id === courseId.value))
 const pendingCount = computed(() => treeWhispers.value.filter((w) => w.status === 'pending').length)
 const resolvedCount = computed(() => treeWhispers.value.filter((w) => w.is_resolved).length)
@@ -81,9 +85,10 @@ async function plant() {
     const res = await moodApi.create({
       course_id: courseId.value,
       content: text,
-      branch: form.branch,
+      // 不再让学生选分类：按序号自动轮换挂载位置与球的颜色，后端字段保持不变
+      branch: BRANCH_IDS[form.slot % BRANCH_IDS.length],
       slot: form.slot,
-      mood: form.mood,
+      mood: MOOD_IDS[form.slot % MOOD_IDS.length],
     })
     form.content = ''
     form.slot = (form.slot + 1) % 8
@@ -177,32 +182,9 @@ onMounted(async () => {
 
       <el-card shadow="never" style="margin-bottom: 12px">
         <template #header>埋一个心事</template>
-        <div class="moods">
-          <button
-            v-for="m in MOODS"
-            :key="m.id"
-            type="button"
-            class="mood"
-            :class="{ 'is-active': form.mood === m.id }"
-            @click="form.mood = m.id"
-          >
-            <span>{{ m.emoji }}</span>
-            <span>{{ m.label }}</span>
-          </button>
-        </div>
-        <div class="branches">
-          <button
-            v-for="b in BRANCHES"
-            :key="b.id"
-            type="button"
-            class="branch"
-            :class="{ 'is-active': form.branch === b.id }"
-            @click="form.branch = b.id"
-          >
-            <strong>{{ b.label }}</strong>
-            <span class="jw-muted">{{ b.desc }}</span>
-          </button>
-        </div>
+        <p class="jw-muted" style="margin: 0 0 8px; font-size: 13px">
+          不用选分类，写下来就行：树洞会把它挂到树上合适的位置，先回你一句。
+        </p>
         <el-input
           v-model="form.content"
           type="textarea"
@@ -221,7 +203,6 @@ onMounted(async () => {
         <div v-for="w in whispers" :key="w.id" class="row" @click="open(w)">
           <div class="row__head">
             <el-tag size="small" effect="plain">{{ w.course_name }}</el-tag>
-            <span>{{ moodMeta(w.mood).emoji }} {{ moodMeta(w.mood).label }}</span>
             <el-tag
               size="small"
               :type="w.status === 'approved' ? 'success' : w.status === 'rejected' ? 'danger' : 'warning'"
@@ -244,7 +225,7 @@ onMounted(async () => {
       </el-card>
     </template>
 
-    <el-dialog v-model="dialogVisible" :title="active ? moodMeta(active.mood).label + ' 的心事' : '心事'" width="520px">
+    <el-dialog v-model="dialogVisible" title="我的心事" width="520px">
       <template v-if="active">
         <p class="dialog__content">{{ active.content }}</p>
         <div v-if="active.ai_reply" class="dialog__ai">

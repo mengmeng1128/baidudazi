@@ -342,7 +342,8 @@ CREATE TABLE pet (
               COMMENT '蛋→幼崽→少年→成年，由 exp 派生并持久化',
   species     VARCHAR(16)  NOT NULL DEFAULT 'dog'
               COMMENT '萌宠种类：dog/cat/sheep，学生可自由更换',
-  outfit      VARCHAR(16)  NULL COMMENT '穿戴的衣服 code，未穿为 NULL',
+outfit      VARCHAR(16)  NULL COMMENT '穿戴的衣服 code，未穿为 NULL',
+  accessories VARCHAR(128) NULL COMMENT '配饰，逗号分隔 slot:item，如 hat:beanie,eye:round',
   last_grow_at DATETIME    NULL COMMENT '最近一次成长时间',
   created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

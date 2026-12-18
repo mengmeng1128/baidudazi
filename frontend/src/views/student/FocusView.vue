@@ -7,7 +7,6 @@ const status = ref<FocusStatus | null>(null)
 const planned = ref(25)
 const plannedOptions = [10, 25, 45, 60]
 const runningId = ref<number | null>(null)
-const endsAt = ref(0)
 const remaining = ref(0)
 const leaveCount = ref(0)
 const result = ref<FocusFinishResult | null>(null)
@@ -17,6 +16,7 @@ const isFullscreen = ref(false)
 let timer: number | null = null
 let leftAt: number | null = null
 let finishing = false
+let tick = 0
 
 const clockText = computed(() => {
   const m = Math.floor(remaining.value / 60)
@@ -27,8 +27,20 @@ const running = computed(() => runningId.value !== null)
 const todayMinutes = computed(() => Math.floor((status.value?.today.effective_seconds ?? 0) / 60))
 const capMinutes = computed(() => Math.floor((status.value?.today.daily_cap_seconds ?? 10800) / 60))
 
-function parseServer(text: string): number {
-  return new Date(text.replace(' ', 'T')).getTime()
+/**
+ * 剩余时间只认服务端心跳的 remaining_seconds：
+ * 云端容器是 UTC，返回的时间串不带时区，浏览器按 UTC+8 解析会直接算成“已过期”，
+ * 表现就是刚开始专注就被自动结算。绝不能拿 ends_at 与本地时钟相减。
+ */
+async function syncRemaining(): Promise<void> {
+  if (!runningId.value) return
+  try {
+    const res = await focusApi.heartbeat(runningId.value)
+    leaveCount.value = res.data.leave_count
+    remaining.value = Math.max(0, res.data.remaining_seconds)
+  } catch {
+    /* 心跳失败靠本地递减兜底，不打断专注 */
+  }
 }
 
 async function load() {
@@ -37,9 +49,10 @@ async function load() {
     status.value = res.data
     if (res.data.running) {
       runningId.value = res.data.running.session_id
-      endsAt.value = parseServer(res.data.running.ends_at)
-      remaining.value = Math.max(0, Math.round((endsAt.value - Date.now()) / 1000))
+      planned.value = res.data.running.planned_minutes
+      remaining.value = res.data.running.planned_minutes * 60
       startTicking()
+      void syncRemaining()
     }
   } catch {
     /* 拦截器已提示 */
@@ -48,11 +61,12 @@ async function load() {
 
 function startTicking() {
   stopTicking()
+  tick = 0
   timer = window.setInterval(() => {
-    remaining.value = Math.max(0, Math.round((endsAt.value - Date.now()) / 1000))
-    if (remaining.value === 0 && runningId.value && !finishing) {
-      void finishFocus(true)
-    }
+    if (remaining.value > 0) remaining.value -= 1
+    tick += 1
+    if (runningId.value && tick % 15 === 0) void syncRemaining()
+    if (remaining.value <= 0 && runningId.value && !finishing) void finishFocus(true)
   }, 1000)
 }
 
@@ -79,8 +93,7 @@ async function startFocus() {
   try {
     const res = await focusApi.start(planned.value)
     runningId.value = res.data.session_id
-    endsAt.value = parseServer(res.data.ends_at)
-    remaining.value = planned.value * 60
+    remaining.value = res.data.planned_minutes * 60
     leaveCount.value = 0
     result.value = null
     leftAt = null
@@ -206,6 +219,11 @@ onBeforeUnmount(() => {
             {{ m }} 分钟
           </el-button>
         </div>
+        <div class="custom-row">
+          <span class="jw-muted">自定义时长</span>
+          <el-input-number v-model="planned" :min="5" :max="180" :step="5" size="default" />
+          <span class="jw-muted">分钟（5~180，可自己调）</span>
+        </div>
         <el-button type="primary" size="large" :loading="busy" style="margin-top: 12px" @click="startFocus">
           开始专注
         </el-button>
@@ -302,6 +320,14 @@ onBeforeUnmount(() => {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
+}
+
+.custom-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 12px;
 }
 
 .running {

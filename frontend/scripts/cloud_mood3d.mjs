@@ -97,8 +97,28 @@ if (rows.length) {
   await sleep(5000)
   const starred = await page.evaluate(() => document.body.innerText.includes('已变成星星'))
   chk('列表出现已变成星星标记', starred)
-  await sleep(2500)
+  await sleep(2000)
+  await page.evaluate(() => document.querySelector('canvas')?.scrollIntoView({ block: 'center' }))
+  await sleep(1500)
   await page.screenshot({ path: OUT + '/cloud-mood3d-star.png' })
+
+  await page.keyboard.press('Escape')
+  await sleep(1000)
+  const starPts = await page.evaluate(() => (window.__moodStars ? window.__moodStars() : []))
+  chk('天上有可见的星（投影落在画布内）', starPts.length >= 1, JSON.stringify(starPts).slice(0, 160))
+  const sbox = canvas ? await canvas.boundingBox() : null
+  if (starPts.length && sbox) {
+    await page.mouse.click(sbox.x + starPts[0].x, sbox.y + starPts[0].y)
+    await sleep(2400)
+    const reopened = await page.evaluate(() => {
+      const d = document.querySelector('.el-dialog')
+      if (!d) return false
+      const r = d.getBoundingClientRect()
+      return r.width > 100 && r.height > 60 && /已变成星星|换个颜色/.test(d.innerText)
+    })
+    chk('点天上的星星能打开详情（弹窗确实可见）', reopened)
+    await page.screenshot({ path: OUT + '/cloud-mood3d-star-open.png' })
+  }
 }
 
 chk('渲染后仍无 JS 错误', errors.length === 0, errors.join(' | '))

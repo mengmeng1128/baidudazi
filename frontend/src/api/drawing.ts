@@ -15,11 +15,20 @@ export interface DrawingItem {
   is_reviewed: boolean
 }
 
+export interface DrawingAiResult {
+  strokes: string
+  title: string
+  theme: string
+  degraded: boolean
+}
+
 export const drawingApi = {
   list: (courseId: number) => http.get<DrawingItem[]>(`/courses/${courseId}/drawings`),
   save: (courseId: number, payload: { title: string; strokes: string }) =>
     http.post<DrawingItem>(`/courses/${courseId}/drawings`, payload),
   review: (id: number, review: string) => http.post<DrawingItem>(`/drawings/${id}/review`, { review }),
+  aiGenerate: (payload: { prompt: string; course_id: number }) =>
+    http.post<DrawingAiResult>('/drawings/ai-generate', payload),
 }
 
 export interface RenderedStroke {
