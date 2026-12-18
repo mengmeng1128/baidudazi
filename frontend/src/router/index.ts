@@ -72,6 +72,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '课程视频', role: 'student' },
       },
       {
+        path: 'resources',
+        name: 'student-resources',
+        component: () => import('@/views/student/ResourcesView.vue'),
+        meta: { title: '课程资料', role: 'student' },
+      },
+      {
         path: 'drawing',
         name: 'student-drawing',
         component: () => import('@/views/student/DrawingView.vue'),
@@ -188,6 +194,12 @@ const routes: RouteRecordRaw[] = [
         meta: { title: '课程视频', role: 'teacher' },
       },
       {
+        path: 'courses/:id(\\d+)/resources',
+        name: 'teacher-course-resources',
+        component: () => import('@/views/teacher/ResourcesView.vue'),
+        meta: { title: '课程资料', role: 'teacher' },
+      },
+      {
         path: 'assignments',
         name: 'teacher-assignments',
         component: () => import('@/views/teacher/AssignmentsView.vue'),
@@ -229,6 +241,12 @@ const routes: RouteRecordRaw[] = [
         name: 'teacher-videos',
         component: () => import('@/views/teacher/CourseGateView.vue'),
         meta: { title: '课程视频', role: 'teacher', feature: 'videos' },
+      },
+      {
+        path: 'resources',
+        name: 'teacher-resources',
+        component: () => import('@/views/teacher/CourseGateView.vue'),
+        meta: { title: '课程资料', role: 'teacher', feature: 'resources' },
       },
       {
         path: 'mood',

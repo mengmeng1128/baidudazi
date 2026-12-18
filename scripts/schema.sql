@@ -614,3 +614,22 @@ CREATE TABLE identity_request (
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='身份认定申请';
+
+-- ============================================================
+-- 增量：课程资料（教师登记网盘外链，学生按已选课查看）
+-- ============================================================
+CREATE TABLE course_resource (
+  id          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  course_id   BIGINT UNSIGNED NOT NULL,
+  created_by  BIGINT UNSIGNED NOT NULL,
+  title       VARCHAR(128) NOT NULL,
+  kind        VARCHAR(16)  NOT NULL DEFAULT 'link' COMMENT 'ppt/pdf/doc/video/link/other',
+  url         VARCHAR(512) NOT NULL COMMENT '网盘或外链地址，http(s)',
+  description VARCHAR(255) NULL,
+  created_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_resource_course (course_id),
+  CONSTRAINT fk_resource_course FOREIGN KEY (course_id) REFERENCES course (id) ON DELETE CASCADE,
+  CONSTRAINT fk_resource_user FOREIGN KEY (created_by) REFERENCES user (id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='课程资料（外链，不搬文件）';
