@@ -1,7 +1,6 @@
 <script setup lang="ts">
 /** 学生端「课程资料」：按已选课查看老师登记的课件/教案/试卷，点开在网盘下载。 */
 import { onMounted, ref } from 'vue'
-import { ElMessage } from 'element-plus'
 import { enrollApi, type EnrollmentItem } from '@/api/course'
 import { KIND_LABEL, resourceApi, type ResourceItem } from '@/api/resource'
 
@@ -36,11 +35,8 @@ async function loadItems() {
 }
 
 function open(item: ResourceItem) {
-  if (!/^https?:\/\//i.test(item.url)) {
-    ElMessage.warning('这条链接不可用，联系老师更新')
-    return
-  }
-  window.open(item.url, '_blank', 'noopener')
+  // 站内中转下载：后端取文件再流给浏览器，绕开被网络挡住的 GitHub 资源域
+  window.open(resourceApi.downloadUrl(item.id), '_blank', 'noopener')
 }
 
 onMounted(loadCourses)
@@ -53,7 +49,7 @@ onMounted(loadCourses)
         <div style="flex: 1; min-width: 200px">
           <h2 style="margin: 0 0 6px; font-size: 20px">课程资料</h2>
           <p class="jw-muted" style="margin: 0; font-size: 13px">
-            老师把课件、教案、试卷放在网盘，这里点开就跳到下载页；提取码看每条说明。
+            课件、教案、试卷由本站中转下载（后端代取文件再传给你），大文件请等几秒后另存。
           </p>
         </div>
         <el-select v-model="courseId" placeholder="选择课程" style="width: 200px" @change="loadItems">
@@ -74,7 +70,7 @@ onMounted(loadCourses)
           <el-tag size="small" effect="plain">{{ KIND_LABEL[item.kind] || item.kind }}</el-tag>
           <strong style="flex: 1; min-width: 160px">{{ item.title }}</strong>
           <span class="jw-muted" style="font-size: 12px">{{ item.author_name }} · {{ item.created_at }}</span>
-          <el-button type="primary" size="small" @click="open(item)">打开下载页</el-button>
+          <el-button type="primary" size="small" @click="open(item)">下载文件</el-button>
         </div>
         <p v-if="item.description" class="jw-muted" style="margin: 8px 0 0; font-size: 13px">
           {{ item.description }}

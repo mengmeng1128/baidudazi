@@ -144,6 +144,10 @@ async function remove(row: ResourceItem) {
   items.value = (await resourceApi.list(courseId)).data
 }
 
+function download(row: ResourceItem) {
+  window.open(resourceApi.downloadUrl(row.id), '_blank', 'noopener')
+}
+
 onMounted(load)
 </script>
 
@@ -173,8 +177,9 @@ onMounted(load)
         </el-table-column>
         <el-table-column prop="description" label="说明" min-width="160" show-overflow-tooltip />
         <el-table-column prop="created_at" label="登记时间" width="160" />
-        <el-table-column label="操作" width="180" fixed="right">
+        <el-table-column label="操作" width="220" fixed="right">
           <template #default="{ row }">
+            <el-button link type="primary" @click="download(row)">下载</el-button>
             <el-button link type="primary" @click="openEdit(row)">编辑</el-button>
             <el-button link type="danger" @click="remove(row)">删除</el-button>
           </template>

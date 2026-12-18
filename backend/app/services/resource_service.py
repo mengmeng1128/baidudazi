@@ -190,3 +190,11 @@ def delete_resource(db: Session, user: User, resource_id: int) -> None:
     _assert_can_write(db, user, course)
     db.delete(obj)
     db.commit()
+
+
+def get_download_resource(db: Session, user: User, resource_id: int) -> CourseResource:
+    """中转下载前校验可见性：学生须已选课、教师须本人课程、管理员只读。"""
+    obj = _get_resource(db, resource_id)
+    course = _course(db, obj.course_id)
+    _assert_can_read(db, user, course, obj.course_id)
+    return obj

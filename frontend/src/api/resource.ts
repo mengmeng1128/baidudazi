@@ -1,4 +1,4 @@
-import http from './http'
+import http, { TOKEN_KEY } from './http'
 
 export type ResourceKind = 'ppt' | 'pdf' | 'doc' | 'video' | 'link' | 'other'
 
@@ -31,6 +31,11 @@ export const resourceApi = {
   update: (id: number, payload: Partial<ResourcePayload>) =>
     http.patch<ResourceItem>(`/resources/${id}`, payload),
   remove: (id: number) => http.delete(`/resources/${id}`),
+  /** 站内中转下载地址：新窗口打开带不了请求头，用 ?token= 兜底 */
+  downloadUrl: (id: number) => {
+    const token = localStorage.getItem(TOKEN_KEY) ?? ''
+    return `/api/v1/resources/${id}/download?token=${encodeURIComponent(token)}`
+  },
 }
 
 export const RESOURCE_KINDS: { value: ResourceKind; label: string }[] = [
