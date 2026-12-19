@@ -26,4 +26,5 @@ COPY scripts/ ./scripts/
 COPY --from=web /app/frontend/dist ./frontend/dist
 
 # 首次启动自动建表 + 灌虚构种子（幂等：已有数据会跳过）
-CMD ["sh", "-c", "python scripts/init_sqlite.py && cd backend && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# seed_cs302 直连数据库补齐演示课程 CS302：免费实例重启回种子后自动恢复选课与资料，无需人工重跑
+CMD ["sh", "-c", "python scripts/init_sqlite.py && python scripts/seed_cs302.py && cd backend && uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
