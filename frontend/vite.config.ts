@@ -7,6 +7,21 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  build: {
+    // 把大依赖拆成独立 chunk：首屏只等主包，three 只在树洞页加载；老包可长期命中浏览器缓存
+    rollupOptions: {
+      output: {
+        manualChunks(id: string) {
+          if (!id.includes('node_modules')) return
+          if (id.includes('three')) return 'three'
+          if (id.includes('element-plus') || id.includes('@element-plus')) return 'element-plus'
+          if (id.includes('vue') || id.includes('pinia')) return 'vue-vendor'
+          return 'vendor'
+        },
+      },
+    },
+    chunkSizeWarningLimit: 1200,
+  },
   server: {
     port: 5173,
     host: '0.0.0.0',
