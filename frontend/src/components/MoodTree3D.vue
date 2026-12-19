@@ -353,10 +353,18 @@ function rebuild(): void {
   }
 }
 
+const FRAME_MS = 1000 / 30
+let lastFrame = 0
+
 function loop(): void {
   if (disposed) return
   raf = requestAnimationFrame(loop)
-  const t = performance.now() / 1000
+  // 后台标签页不渲染；限 30fps（旋转阻尼仍顺滑），避免手机持续满帧跑 GPU
+  if (document.hidden) return
+  const nowMs = performance.now()
+  if (nowMs - lastFrame < FRAME_MS - 1) return
+  lastFrame = nowMs
+  const t = nowMs / 1000
   for (const c of clouds) {
     c.position.x += 0.0055
     if (c.position.x > 26) c.position.x = -26
@@ -453,7 +461,9 @@ function init(): void {
   camera.position.set(0, 7.6, 15.6)
 
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
+  // 手机 DPR 常为 2~3，满分辨率渲染会把像素量放大 4~9 倍，是卡顿主因；这里按屏幕封顶
+  const dprLimit = window.matchMedia('(max-width: 768px)').matches ? 1.25 : 1.5
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, dprLimit))
   renderer.setSize(el.clientWidth, el.clientHeight)
   renderer.shadowMap.enabled = false
   el.appendChild(renderer.domElement)
