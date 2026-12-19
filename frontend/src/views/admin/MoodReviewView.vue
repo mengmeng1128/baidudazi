@@ -20,6 +20,12 @@ const counts = computed(() => ({
   pending: whispers.value.filter((w) => w.status === 'pending').length,
 }))
 
+/** 空态引导：从「待审核」切到「全部」，看看学生都提交了什么。 */
+function showAll() {
+  filter.value = ''
+  load()
+}
+
 function moodMeta(id: string) {
   return MOODS.find((m) => m.id === id) ?? MOODS[0]
 }
@@ -89,7 +95,7 @@ onMounted(load)
         <div style="flex: 1; min-width: 0">
           <h2 style="margin: 0 0 6px; font-size: 20px">树洞审核</h2>
           <p class="jw-muted" style="margin: 0">
-            学生埋的心事先到这里。通过后本课教师才能看到（匿名），驳回要写理由；涉及风险内容请优先联系辅导员。
+            学生匿名写下的心事会先到你这里。通过后，本课老师就能在树洞里看到并回应；驳回时写一句理由，对方能看到这句说明。遇到让你担心的内容，请优先联系辅导员。
           </p>
         </div>
         <el-tag type="warning" effect="plain">待审核 {{ counts.pending }} 条</el-tag>
@@ -134,7 +140,10 @@ onMounted(load)
     </el-card>
 
     <el-card v-if="!loading && whispers.length === 0" shadow="never">
-      <el-empty :description="filter === 'pending' ? '没有待审核的心事' : '这个分类下没有记录'" />
+      <el-empty :description="filter === 'pending' ? '暂时没有待审核的心事，大家都还好' : '这个分类下还没有记录'">
+        <el-button v-if="filter === 'pending'" type="primary" @click="showAll">查看学生提交</el-button>
+        <el-button v-else @click="load">刷新一下</el-button>
+      </el-empty>
     </el-card>
   </div>
 </template>
