@@ -61,7 +61,7 @@ onMounted(load)
   <div class="jw-page" v-loading="loading">
     <TeacherPageHead
       :title="course ? `${course.name} · 情绪树洞` : '情绪树洞'"
-      desc="学生匿名埋的心事，审核通过后这里可见；可以直接介入回复，学生会看到你的话。"
+      desc="这里装着学生匿名埋下的心事。能出现在这儿，说明它已经过审核、被允许被看见；你若想回应，学生看得到你的话。"
       :back="`/teacher/courses/${courseId}`"
     />
 
