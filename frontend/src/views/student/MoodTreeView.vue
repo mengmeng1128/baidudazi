@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { enrollApi, type EnrollmentItem } from '@/api/course'
 import { BRANCHES, MOODS, moodApi, type Whisper } from '@/api/mood'
-import MoodTree3D from '@/components/MoodTree3D.vue'
+
+// Three.js 体积大（约 500KB），改成异步组件：先进页面看到文案与列表，3D 画布随后加载
+const MoodTree3D = defineAsyncComponent(() => import('@/components/MoodTree3D.vue'))
 
 const myCourses = ref<EnrollmentItem[]>([])
 const courseId = ref<number | null>(null)
@@ -14,7 +16,7 @@ const active = ref<Whisper | null>(null)
 const dialogVisible = ref(false)
 const resolving = ref(false)
 const starColor = ref('#FFD86B')
-const treeRef = ref<InstanceType<typeof MoodTree3D> | null>(null)
+const treeRef = ref<{ starScreenPoints?: () => Array<{ id: number; x: number; y: number }> } | null>(null)
 
 // 调试/自动化入口：返回天上每颗星的屏幕坐标，供脚本点星与截图核对
 onMounted(() => {
