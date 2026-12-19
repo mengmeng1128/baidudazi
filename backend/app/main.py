@@ -7,6 +7,7 @@ import logging
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.api.v1 import api_router
@@ -37,6 +38,8 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    # 前端 JS/CSS 单文件近 1MB，之前未压缩，弱网手机要等很久才首屏；gzip 后约 1/3
+    app.add_middleware(GZipMiddleware, minimum_size=1024)
 
     register_exception_handlers(app)
     app.include_router(api_router, prefix="/api/v1")
