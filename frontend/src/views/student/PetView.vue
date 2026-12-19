@@ -155,6 +155,7 @@ onMounted(load)
 
     <el-card shadow="never" style="margin-bottom: 12px">
       <div class="hero">
+        <div class="hero__art">
         <svg v-if="isEgg" class="hero__svg" :class="`hero__svg--${pet?.stage ?? 'egg'}`" viewBox="0 0 160 160" aria-hidden="true">
           <defs>
             <linearGradient id="wingGrad" x1="0" y1="0" x2="1" y2="1">
@@ -369,6 +370,69 @@ onMounted(load)
           :src="petImage"
           :alt="`${pet?.species_name ?? '小狗'}${outfit === 'none' ? '' : '·' + (pet?.outfit_name ?? '')}`"
         />
+        <!-- 配饰叠加层：戴上的帽子/围巾/耳机/眼镜直接画在立绘上（viewBox 100×100 与立绘对齐） -->
+        <svg v-if="!isEgg" class="hero__acc" viewBox="0 0 100 100" aria-hidden="true">
+          <g v-if="accMap.hat === 'beanie'">
+            <path d="M33 21 Q50 7 67 21 L67 25 L33 25 Z" fill="#ff9eb5" stroke="#e5768e" stroke-width="1.1" />
+            <rect x="31" y="21" width="38" height="5" rx="2.5" fill="#ffb8ca" stroke="#e5768e" stroke-width="1" />
+            <circle cx="50" cy="9" r="3.2" fill="#ffe08a" stroke="#e0b64f" stroke-width="0.8" />
+          </g>
+          <g v-else-if="accMap.hat === 'party'">
+            <path d="M50 7 L63 25 L37 25 Z" fill="#8f6ce8" stroke="#6d4cc4" stroke-width="1.1" />
+            <circle cx="50" cy="6" r="3.2" fill="#ffe08a" stroke="#e0b64f" stroke-width="0.8" />
+            <path d="M43 19 L57 19" stroke="#ffe08a" stroke-width="1.4" />
+          </g>
+          <g v-else-if="accMap.hat === 'beret'">
+            <ellipse cx="50" cy="19" rx="18" ry="7.5" fill="#d64c5a" stroke="#b03a47" stroke-width="1.1" />
+            <circle cx="50" cy="11" r="2.8" fill="#ffd7d7" />
+          </g>
+
+          <g v-if="accMap.neck === 'knit'">
+            <path d="M36 50 Q50 57 64 50 L64 56 Q50 63 36 56 Z" fill="#e4572e" stroke="#b93f1f" stroke-width="1" />
+            <rect x="57" y="55" width="8" height="13" rx="2.5" fill="#e4572e" stroke="#b93f1f" stroke-width="1" />
+            <path d="M57 60 L65 60 M57 64 L65 64" stroke="#ffd9c9" stroke-width="1" />
+          </g>
+          <g v-else-if="accMap.neck === 'bow'">
+            <path d="M50 53 L41 47 L41 59 Z" fill="#ff8fb1" stroke="#e5768e" stroke-width="0.9" />
+            <path d="M50 53 L59 47 L59 59 Z" fill="#ff8fb1" stroke="#e5768e" stroke-width="0.9" />
+            <circle cx="50" cy="53" r="2.6" fill="#e5768e" />
+          </g>
+          <g v-else-if="accMap.neck === 'bell'">
+            <rect x="38" y="50" width="24" height="4.5" rx="2.2" fill="#3aa0d8" stroke="#2a7ba8" stroke-width="0.9" />
+            <circle cx="50" cy="58" r="4" fill="#f2c94c" stroke="#c9a02c" stroke-width="1" />
+          </g>
+
+          <g v-if="accMap.ear === 'headphone'">
+            <path d="M30 33 Q30 17 50 17 Q70 17 70 33" stroke="#5b3fb0" stroke-width="2.6" fill="none" stroke-linecap="round" />
+            <rect x="23" y="28" width="10" height="13" rx="4.5" fill="#7b5cd6" stroke="#5b3fb0" stroke-width="1" />
+            <rect x="67" y="28" width="10" height="13" rx="4.5" fill="#7b5cd6" stroke="#5b3fb0" stroke-width="1" />
+          </g>
+          <g v-else-if="accMap.ear === 'buds'">
+            <circle cx="29" cy="34" r="3.6" fill="#f7f7f7" stroke="#9aa4b2" stroke-width="1" />
+            <circle cx="71" cy="34" r="3.6" fill="#f7f7f7" stroke="#9aa4b2" stroke-width="1" />
+          </g>
+          <g v-else-if="accMap.ear === 'armor'">
+            <path d="M27 33 Q27 15 50 15 Q73 15 73 33" stroke="#2c3e70" stroke-width="3.2" fill="none" stroke-linecap="round" />
+            <rect x="21" y="27" width="11" height="15" rx="4.5" fill="#3aa0d8" stroke="#2c3e70" stroke-width="1" />
+            <rect x="68" y="27" width="11" height="15" rx="4.5" fill="#3aa0d8" stroke="#2c3e70" stroke-width="1" />
+          </g>
+
+          <g v-if="accMap.eye === 'round'">
+            <circle cx="41" cy="34" r="6.2" fill="none" stroke="#5a4632" stroke-width="1.9" />
+            <circle cx="59" cy="34" r="6.2" fill="none" stroke="#5a4632" stroke-width="1.9" />
+            <path d="M47.2 34 L52.8 34" stroke="#5a4632" stroke-width="1.7" />
+          </g>
+          <g v-else-if="accMap.eye === 'sun'">
+            <rect x="32" y="29" width="15" height="10" rx="4.5" fill="#2b2b2b" stroke="#111111" stroke-width="0.8" />
+            <rect x="53" y="29" width="15" height="10" rx="4.5" fill="#2b2b2b" stroke="#111111" stroke-width="0.8" />
+            <path d="M47 33.5 L53 33.5" stroke="#2b2b2b" stroke-width="2" />
+          </g>
+          <g v-else-if="accMap.eye === 'star'">
+            <path d="M41 27.5 L43 32 L47.5 32 L44 35 L45 39.5 L41 36.5 L37 39.5 L38 35 L34.5 32 L39 32 Z" fill="#f2c94c" stroke="#c9a02c" stroke-width="0.9" />
+            <path d="M59 27.5 L61 32 L65.5 32 L62 35 L63 39.5 L59 36.5 L55 39.5 L56 35 L52.5 32 L57 32 Z" fill="#f2c94c" stroke="#c9a02c" stroke-width="0.9" />
+          </g>
+        </svg>
+        </div>
 
         <div class="hero__text">
           <h3 style="margin: 0">{{ pet?.nickname ?? '小专注' }}</h3>
@@ -703,13 +767,26 @@ onMounted(load)
   }
 }
 /* 立绘版萌宠：图文比例统一，衣橱缩略图按格子裁切 */
-.hero__pet {
+.hero__art {
+  position: relative;
   width: 190px;
   height: 190px;
   flex: 0 0 190px;
+}
+
+.hero__pet {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  drop-shadow: 0 10px 18px rgba(120, 90, 60, 0.14);
   filter: drop-shadow(0 10px 18px rgba(120, 90, 60, 0.14));
+}
+
+.hero__acc {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }
 
 .closet__dot {
