@@ -1,9 +1,11 @@
 <script setup lang="ts">
 /** 学生端「课程资料」：按已选课查看老师登记的课件/教案/试卷，点开在网盘下载。 */
 import { onMounted, ref } from 'vue'
+import { useRouter } from 'vue-router'
 import { enrollApi, type EnrollmentItem } from '@/api/course'
 import { KIND_LABEL, resourceApi, type ResourceItem } from '@/api/resource'
 
+const router = useRouter()
 const courses = ref<EnrollmentItem[]>([])
 const courseId = ref<number | null>(null)
 const items = ref<ResourceItem[]>([])
@@ -35,8 +37,8 @@ async function loadItems() {
 }
 
 function open(item: ResourceItem) {
-  // 站内中转下载：后端取文件再流给浏览器，绕开被网络挡住的 GitHub 资源域
-  window.open(resourceApi.downloadUrl(item.id), '_blank', 'noopener')
+  // 直接打开老师登记的下载地址（已换成国内可访问的镜像），大文件不走站内中转
+  window.open(item.url, '_blank', 'noopener')
 }
 
 onMounted(loadCourses)
@@ -61,7 +63,13 @@ onMounted(loadCourses)
           />
         </el-select>
       </div>
-      <el-empty v-if="courses.length === 0" description="还没有选课，先去选课中心选课" :image-size="72" />
+      <el-empty
+        v-if="courses.length === 0"
+        description="还没有选课，选一门课，这里就会出现课件和试卷"
+        :image-size="72"
+      >
+        <el-button type="primary" @click="router.push('/student/courses')">去选课</el-button>
+      </el-empty>
     </el-card>
 
     <template v-if="courseId">
@@ -77,7 +85,13 @@ onMounted(loadCourses)
         </p>
         <p class="jw-muted" style="margin: 6px 0 0; font-size: 12px; word-break: break-all">{{ item.url }}</p>
       </el-card>
-      <el-empty v-if="items.length === 0" description="这门课还没有资料，等老师上传" :image-size="72" />
+      <el-empty
+        v-if="items.length === 0"
+        description="这门课的资料老师还没上传，可以先问问助教怎么预习"
+        :image-size="72"
+      >
+        <el-button @click="router.push('/student/assistant')">问助教</el-button>
+      </el-empty>
     </template>
   </div>
 </template>
